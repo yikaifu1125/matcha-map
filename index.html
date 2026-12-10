@@ -23,12 +23,21 @@ LAYOUT: 單欄、底部大分頁列（單手拇指可及）、卡片點開看細
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 h1,h2,h3,.jp{font-family:"Shippori Mincho","Noto Serif JP",serif}
 header{background:var(--main);color:#fff;padding:18px 18px 22px;position:relative;overflow:hidden}
 header h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:.04em}
-header p{margin:6px 0 0;padding-right:70px;font-size:16px;opacity:.95}
-header svg{position:absolute;right:-18px;top:-10px;width:130px;opacity:.22}
+header p{margin:6px 0 0;padding-right:96px;font-size:16px;opacity:.95}
+header .deco{position:absolute;right:8px;bottom:-6px;width:118px;height:100%;pointer-events:none}
+header .deco img{position:absolute;filter:drop-shadow(0 2px 3px #0002)}
+header .deco .lf{width:54px;right:52px;top:6px;transform:rotate(-8deg)}
+header .deco .bw{width:74px;right:0;bottom:10px}
+header h1,header p{position:relative}
+.gi{width:30px;height:30px;object-fit:contain;vertical-align:-7px;margin-right:6px}
+.tabs img{width:28px;height:28px;object-fit:contain}
+.empty img{display:block;width:96px;margin:6px auto 4px}
+.empty{text-align:center}
+.secimg{float:right;width:64px;margin:-6px 0 0 8px}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px}
 .view{display:none}.view.on{display:block}
 h2{font-size:26px;line-height:1.2;margin:22px 0 10px;color:var(--deep)}
@@ -119,7 +128,7 @@ details .in{padding:0 14px 14px;font-size:16px}details .in p{margin:6px 0}
 .extra{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:16px}
 .extra b{font-size:17px}.extra a{color:var(--deep);font-weight:700}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--deep);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{min-height:72px;border:0;background:none;color:var(--bg);opacity:.75;font:700 17px "Noto Sans TC",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs button{min-height:80px;border:0;background:none;color:var(--bg);opacity:.75;font:700 17px "Noto Sans TC",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav.tabs button small{font-size:13px;font-weight:400}
 nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 .phrase{position:fixed;inset:0;z-index:2000;background:#F7F5F0;color:#2e3a22;display:none;flex-direction:column;justify-content:center;padding:24px;text-align:center}
@@ -134,7 +143,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 </head>
 <body>
 <header>
-<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="14" width="56" height="74" rx="6" fill="#fff"/><rect x="18" y="8" width="64" height="14" rx="4" fill="#fff"/><circle cx="50" cy="52" r="16" fill="none" stroke="#7A9A58" stroke-width="5"/></svg>
+<div class="deco" aria-hidden="true"><img class="lf" src="img-leaf.webp" alt=""><img class="bw" src="img-bowl.webp" alt=""></div>
 <h1>抹茶代購地圖</h1>
 <p>謝謝幫忙！照順序走，每家店由上往下問，買第一個有貨的。</p>
 </header>
@@ -174,12 +183,12 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 
 <section class="view" id="v-rules">
 <div class="summary">
-<h2 style="margin-top:4px">購買規則</h2>
+<h2 style="margin-top:4px"><img class="secimg" src="img-whisk.webp" alt="">購買規則</h2>
 <ul id="rules"></ul>
 <button class="btn pri" style="width:100%;margin-top:6px" data-phrase>給店員看的日文</button>
 </div>
 <div class="summary">
-<h2 style="margin-top:4px">預算與進度</h2>
+<h2 style="margin-top:4px"><img class="secimg" src="img-cup.webp" alt="">預算與進度</h2>
 <p id="budget" style="margin:4px 0;font-size:16px"></p>
 <label class="bud" for="budget-in">預算上限 <span class="yen">¥<input id="budget-in" type="number" inputmode="numeric" min="0" step="1"></span></label>
 <div class="stats">
@@ -201,10 +210,10 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 </main>
 
 <nav class="tabs">
-<button data-tab="uji">宇治<small>店家地圖</small></button>
-<button data-tab="plan">行程<small>12/15 宇治</small></button>
-<button data-tab="kyoto">京都市<small>店家地圖</small></button>
-<button data-tab="rules">規則<small>預算・進度</small></button>
+<button data-tab="uji"><img src="img-leaf.webp" alt="">宇治<small>店家地圖</small></button>
+<button data-tab="plan"><img src="img-cup.webp" alt="">行程<small>12/15 宇治</small></button>
+<button data-tab="kyoto"><img src="img-bowl.webp" alt="">京都市<small>店家地圖</small></button>
+<button data-tab="rules"><img src="img-whisk.webp" alt="">規則<small>預算・進度</small></button>
 </nav>
 
 <div class="phrase" id="phrase" role="dialog" aria-modal="true">
@@ -530,7 +539,7 @@ function cardHTML(s) {
     <dl><dt>地址</dt><dd class="jp">${esc(s.address)}</dd><dt>營業</dt><dd>${esc(s.hours || '現場確認')}</dd><dt>限購</dt><dd>${esc(s.limit || '現場確認')}</dd></dl>
     ${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}
     ${s.groups.map((g, gi) => { const gs = !groupDone(s, gi) && slotOther(s, gi);
-      return `<div class="grp${gs ? ' gskip' : ''}"><h3 class="jp">${esc(g.title)}</h3>${g.limit ? `<div class="gl">${esc(g.limit)}</div>` : ''}${g.items.map(it => itemHTML(s, gi, it, gs)).join('')}</div>`; }).join('')}
+      return `<div class="grp${gs ? ' gskip' : ''}"><h3 class="jp"><img class="gi" src="${g.title.includes('茶筅') ? 'img-whisk.webp' : 'img-bowl.webp'}" alt="">${esc(g.title)}</h3>${g.limit ? `<div class="gl">${esc(g.limit)}</div>` : ''}${g.items.map(it => itemHTML(s, gi, it, gs)).join('')}</div>`; }).join('')}
     <div class="btns"><a class="btn pri" href="${esc(s.maps)}" target="_blank" rel="noopener">用 Google 地圖導航</a><button class="btn" data-phrase>給店員看日文</button></div>
   </div></article>`;
 }
@@ -561,7 +570,7 @@ function renderProgress() {
   $('#progtxt').textContent = `完成 ${got} / ${total} 組（每家店每一組買 1 樣，備案不算）${unknown ? `。有 ${unknown} 樣還沒填價格` : ''}`;
   rows.sort((a, b) => a.t - b.t);
   const pl = $('#paid');
-  if (!rows.length) { pl.innerHTML = '<li class="empty">還沒有勾選已購買的品項。</li>'; return; }
+  if (!rows.length) { pl.innerHTML = '<li class="empty" style="display:block;border:0"><img src="img-cup.webp" alt="">還沒有勾選已購買的品項。</li>'; return; }
   if (pl.contains(document.activeElement)) return; // 正在輸入時不重畫
   pl.innerHTML = rows.map(r => `<li><span class="pn"><span class="jp" style="font-weight:600">${esc(r.it.name)}</span>${r.it.size ? ' ' + esc(r.it.size) : ''}<small>${esc(r.s.name)}${r.s.groups.length > 1 ? '・' + esc(r.g.title) : ''}</small></span>
     <label class="yen">¥<input type="number" inputmode="numeric" min="0" step="1" placeholder="輸入價格" data-p="${esc(r.k)}" value="${r.p != null ? esc(r.p) : ''}" aria-label="${esc(r.it.name)} 實付金額"></label></li>`).join('');
