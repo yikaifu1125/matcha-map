@@ -232,7 +232,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
   n：地圖和列表上顯示的編號。lat / lng：地圖圖釘座標。
   slot：同一個 slot 的組別只要買到其中一組，其他組會自動標成跳過（例如一保堂本店 / 高島屋一保堂）。
   optional：備案組別，不算進完成進度。
-  max：這組最多可以買幾件（沒寫就是 1）。
+  max：這組最多可以買幾件（沒寫就是 1）。slotMax：同一個 slot 加起來最多買幾件（沒寫就是 1）。
   syncUrl：Google 試算表雲端同步的網址（Apps Script 網頁應用程式網址），留空就只存在手機裡。
 -->
 <script type="application/json" id="data">
@@ -266,9 +266,13 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
         { "title": "抹茶（限購 1 件）", "items": [
           { "name": "巨椋の苑", "size": "20g", "price": 3672, "tag": "本店限定" },
           { "name": "聖夜の白", "size": "40g", "price": 4752 },
+          { "name": "聖夜の白", "size": "20g", "price": null },
           { "name": "金輪", "size": "40g", "price": 6048 },
+          { "name": "金輪", "size": "20g", "price": null },
           { "name": "和光", "size": "40g", "price": 4752 },
-          { "name": "又玄", "size": "40g", "price": 3888 }
+          { "name": "和光", "size": "20g", "price": null },
+          { "name": "又玄", "size": "40g", "price": 3888 },
+          { "name": "又玄", "size": "20g", "price": null }
         ]}
       ]
     },
@@ -282,7 +286,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
       "limit": "沒有公布上限，最多買 2 罐",
       "note": "11:45–13:00 午休，一定要在 11:45 前到。順路可看森半（TEA SQUARE MORIHAN）。",
       "groups": [
-        { "title": "抹茶（最多買 2 罐）", "slot": "yamamasa", "max": 2, "items": [
+        { "title": "抹茶（最多買 2 罐）", "slot": "yamamasa", "max": 2, "slotMax": 3, "items": [
           { "name": "小倉山", "size": "30g", "price": 2808 },
           { "name": "四方の薫", "size": "30g", "price": 2268 },
           { "name": "式部の昔", "size": "30g", "price": 3348 }
@@ -321,9 +325,13 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
         { "title": "抹茶（限購 1 件）", "items": [
           { "name": "雅の院", "size": "20g", "price": 3672, "tag": "西洞院店限定" },
           { "name": "聖夜の白", "size": "40g", "price": 4752 },
+          { "name": "聖夜の白", "size": "20g", "price": null },
           { "name": "金輪", "size": "40g", "price": 6048 },
+          { "name": "金輪", "size": "20g", "price": null },
           { "name": "和光", "size": "40g", "price": 4752 },
-          { "name": "又玄", "size": "40g", "price": 3888 }
+          { "name": "和光", "size": "20g", "price": null },
+          { "name": "又玄", "size": "40g", "price": 3888 },
+          { "name": "又玄", "size": "20g", "price": null }
         ]}
       ]
     },
@@ -356,9 +364,13 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
         { "title": "丸久小山園", "limit": "限購 1 件", "items": [
           { "name": "彩都の薫", "size": "20g", "price": 2841, "tag": "高島屋限定" },
           { "name": "聖夜の白", "size": "40g", "price": 4752 },
+          { "name": "聖夜の白", "size": "20g", "price": null },
           { "name": "金輪", "size": "40g", "price": 6048 },
+          { "name": "金輪", "size": "20g", "price": null },
           { "name": "和光", "size": "40g", "price": 4752 },
-          { "name": "又玄", "size": "40g", "price": 3888 }
+          { "name": "和光", "size": "20g", "price": null },
+          { "name": "又玄", "size": "40g", "price": 3888 },
+          { "name": "又玄", "size": "20g", "price": null }
         ]},
         { "title": "一保堂茶舗", "limit": "本店沒買到才買", "slot": "ippodo", "items": [
           { "name": "明昔", "size": "20g", "price": 3024 },
@@ -380,7 +392,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
       "limit": "現場確認",
       "note": "週三、週日休。",
       "groups": [
-        { "title": "山政抹茶（備案）", "limit": "宇治沒買到山政才買", "slot": "yamamasa", "items": [
+        { "title": "山政抹茶（備案）", "limit": "買宇治沒買到的品項，山政總共上限 3 罐", "slot": "yamamasa", "max": 3, "slotMax": 3, "items": [
           { "name": "小倉山", "size": "", "price": null },
           { "name": "四方の薫", "size": "", "price": null },
           { "name": "式部の昔", "size": "", "price": null }
@@ -506,11 +518,13 @@ let me = null, openId = null;
 const maps = {};
 
 // 每個品項的 key：店 id + 組別序號 + 品名（沿用舊版，舊的勾選紀錄不會不見）
-const ik = (s, gi, it) => s.id + '|' + gi + '|' + it.name;
+const ik = (s, gi, it) => { const f = s.groups[gi].items.find(x => x.name === it.name); return s.id + '|' + gi + '|' + it.name + (f !== it ? '|' + it.size : ''); };
 const slotOf = (s, gi) => s.groups[gi].slot || (s.id + '|' + gi);
 const groupCount = (s, gi) => s.groups[gi].items.filter(it => bought[ik(s, gi, it)]).length;
 const groupDone = (s, gi) => groupCount(s, gi) > 0;
 const groupFull = (s, gi) => groupCount(s, gi) >= (s.groups[gi].max || 1);
+const slotCount = (s, gi) => { const sl = slotOf(s, gi); let n = 0; for (const o of D.shops) o.groups.forEach((g, gj) => { if (slotOf(o, gj) === sl) n += groupCount(o, gj); }); return n; };
+const slotFull = (s, gi) => slotCount(s, gi) >= (s.groups[gi].slotMax || 1);
 // 同 slot 的其他組已買到 → 回傳那家店
 const slotDoneElsewhere = (s, gi) => {
   const sl = slotOf(s, gi);
@@ -545,7 +559,8 @@ function itemHTML(s, gi, it, gskip) {
   const k = ik(s, gi, it), on = !!bought[k];
   const other = !on && boughtElsewhere(s, it);
   const gDone = !on && groupFull(s, gi);
-  const skip = !on && (other || gDone || gskip);
+  const sFull = !on && !gDone && !gskip && slotFull(s, gi);
+  const skip = !on && (other || gDone || gskip || sFull);
   const priceCell = it.price == null
     ? `<label class="yen">¥<input type="number" inputmode="numeric" min="0" step="1" placeholder="輸入價格" data-p="${esc(k)}" value="${prices[k] != null ? esc(prices[k]) : ''}" aria-label="${esc(it.name)} 價格"></label>`
     : `<span class="price">${yen(it.price)}</span>`;
@@ -553,7 +568,7 @@ function itemHTML(s, gi, it, gskip) {
     <label class="ck"><input type="checkbox" data-k="${esc(k)}"${on ? ' checked' : ''} aria-label="已購買 ${esc(it.name)}">
     <span><span class="iname jp">${esc(it.name)}</span>${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ''}
     <span class="isub">${esc(it.size)}${on ? (it.size ? '・' : '') + '已購買' : ''}</span>
-    ${other ? `<span class="skipnote">已在 ${esc(other.name)} 買過，跳過</span>` : gDone ? `<span class="skipnote">這組已買到${(s.groups[gi].max || 1) > 1 ? ' ' + s.groups[gi].max + ' 罐' : ''}，不用再買</span>` : (skip && gskip) ? `<span class="skipnote">已在 ${esc(gskip.name)} 買到，跳過</span>` : ''}</span></label>
+    ${other ? `<span class="skipnote">已在 ${esc(other.name)} 買過，跳過</span>` : gDone ? `<span class="skipnote">這組已買到${(s.groups[gi].max || 1) > 1 ? ' ' + s.groups[gi].max + ' 罐' : ''}，不用再買</span>` : (skip && gskip) ? `<span class="skipnote">已在 ${esc(gskip.name)} 買到，跳過</span>` : sFull ? `<span class="skipnote">總共已買滿 ${esc(s.groups[gi].slotMax || 1)} 罐，不用再買</span>` : ''}</span></label>
     ${priceCell}</div>`;
 }
 function cardHTML(s) {
@@ -567,7 +582,7 @@ function cardHTML(s) {
   <div class="cbody">
     <dl><dt>地址</dt><dd class="jp">${esc(s.address)}</dd><dt>營業</dt><dd>${esc(s.hours || '現場確認')}</dd><dt>限購</dt><dd>${esc(s.limit || '現場確認')}</dd></dl>
     ${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}
-    ${s.groups.map((g, gi) => { const gs = !groupDone(s, gi) && slotOther(s, gi);
+    ${s.groups.map((g, gi) => { const gs = !groupDone(s, gi) && slotFull(s, gi) && slotOther(s, gi);
       return `<div class="grp${gs ? ' gskip' : ''}"><h3 class="jp"><img class="gi" src="${g.title.includes('茶筅') ? 'img-whisk.webp' : 'img-bowl.webp'}" alt="">${esc(g.title)}</h3>${g.limit ? `<div class="gl">${esc(g.limit)}</div>` : ''}${g.items.map(it => itemHTML(s, gi, it, gs)).join('')}</div>`; }).join('')}
     <div class="btns"><a class="btn pri" href="${esc(s.maps)}" target="_blank" rel="noopener">用 Google 地圖導航</a><button class="btn" data-phrase>給店員看日文</button></div>
   </div></article>`;
