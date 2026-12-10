@@ -198,6 +198,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 </div>
 <div class="prog"><i id="progbar"></i></div>
 <p id="progtxt" style="font-size:15px;margin:0;color:var(--muted)"></p>
+<p id="sync" style="font-size:15px;margin:6px 0 0;color:var(--muted)"></p>
 <h3 style="font-size:19px;margin:16px 0 0;color:var(--deep)">已購買</h3>
 <ul class="paid" id="paid"></ul>
 </div>
@@ -205,7 +206,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 <button class="btn" style="width:100%" id="reset">清除所有勾選和價格</button>
 <div class="confirm" id="confirm"><button class="btn pri" style="flex:1" id="yes">確定清除</button><button class="btn" style="flex:1" id="no">取消</button></div>
 </div>
-<p class="foot">勾選和價格只存在這支手機的瀏覽器裡。距離是直線距離，步行時間是估算，實際以導航為準。</p>
+<p class="foot">距離是直線距離，步行時間是估算，實際以導航為準。</p>
 </section>
 </main>
 
@@ -232,6 +233,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
   slot：同一個 slot 的組別只要買到其中一組，其他組會自動標成跳過（例如一保堂本店 / 高島屋一保堂）。
   optional：備案組別，不算進完成進度。
   max：這組最多可以買幾件（沒寫就是 1）。
+  syncUrl：Google 試算表雲端同步的網址（Apps Script 網頁應用程式網址），留空就只存在手機裡。
 -->
 <script type="application/json" id="data">
 {
@@ -249,6 +251,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
   "budget": "全部買齊約 ¥33,000–36,000，請帶現金。有缺貨或價格不同的地方，照規則換下一款就好。",
   "budgetMax": 36000,
   "imageRoute": "uji-route.png",
+  "syncUrl": "",
   "shops": [
     {
       "id": "s1", "n": 1, "area": "uji",
@@ -472,7 +475,33 @@ const badge = n => n ? `<span class="badge">${esc(n)}</span>` : '';
 const KEY = 'matcha-bought-v1', PKEY = 'matcha-price-v1', BKEY = 'matcha-budget-v1', TABKEY = 'matcha-tab-v1';
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-let bought = load(KEY, {}), prices = load(PKEY, {}), budgetMax = Number(load(BKEY, D.budgetMax)) || D.budgetMax;
+// 同步用的資料：每個欄位都帶時間 t，合併時取比較新的
+const SKEY = 'matcha-sync-v1';
+let S = load(SKEY, null);
+if (!S || !S.b) { // 從舊版資料轉換
+  S = { b: {}, p: {}, g: null };
+  const ob = load(KEY, {}), op = load(PKEY, {}), og = load(BKEY, null);
+  for (const k in ob) S.b[k] = { v: true, t: Number(ob[k]) || 1 };
+  for (const k in op) S.p[k] = { v: Number(op[k]), t: 1 };
+  if (og != null) S.g = { v: Number(og), t: 1 };
+}
+let bought = {}, prices = {}, budgetMax = D.budgetMax;
+function derive() {
+  bought = {}; prices = {};
+  for (const k in S.b) if (S.b[k].v) bought[k] = S.b[k].t;
+  for (const k in S.p) if (S.p[k].v != null && !isNaN(S.p[k].v)) prices[k] = S.p[k].v;
+  budgetMax = S.g && S.g.v != null ? Number(S.g.v) : D.budgetMax;
+}
+const mergeS = (a, b) => {
+  const o = { b: { ...a.b }, p: { ...a.p }, g: a.g || null };
+  for (const f of ['b', 'p']) for (const k in (b[f] || {})) { const x = b[f][k]; if (x && typeof x.t === 'number' && (!o[f][k] || x.t > o[f][k].t)) o[f][k] = x; }
+  if (b.g && typeof b.g.t === 'number' && (!o.g || b.g.t > o.g.t)) o.g = b.g;
+  return o;
+};
+function commit() { put(SKEY, S); derive(); queueSync(); }
+const setB = (k, v) => { S.b[k] = { v, t: Date.now() }; commit(); };
+const setP = (k, v) => { S.p[k] = { v, t: Date.now() }; commit(); };
+derive();
 let me = null, openId = null;
 const maps = {};
 
@@ -623,7 +652,7 @@ function placeMe(area) {
 }
 function setLoc(msg) { document.querySelectorAll('[data-loc]').forEach(p => p.textContent = msg); }
 let lastRender = 0;
-const typing = () => document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'number';
+const typingX = () => document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'number';
 if (navigator.geolocation) {
   setLoc('正在取得你的位置…');
   try {
@@ -631,7 +660,7 @@ if (navigator.geolocation) {
       me = { lat: p.coords.latitude, lng: p.coords.longitude };
       setLoc('藍點是你的位置，店家依距離由近到遠排列。');
       for (const a in maps) placeMe(a);
-      if (Date.now() - lastRender > 15000 && !typing()) { lastRender = Date.now(); renderLists(); }
+      if (Date.now() - lastRender > 15000 && !typingX()) { lastRender = Date.now(); renderLists(); }
     }, () => setLoc('沒有開啟定位也沒關係，照編號順序走就好。'), { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
   } catch (e) { setLoc('沒有開啟定位也沒關係，照編號順序走就好。'); }
 } else setLoc('這支手機不支援定位，照編號順序走就好。');
@@ -662,30 +691,63 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.k) {
-    if (el.checked) bought[el.dataset.k] = Date.now(); else delete bought[el.dataset.k];
-    put(KEY, bought); renderLists();
+    setB(el.dataset.k, el.checked); renderLists();
   } else if (el.dataset.p) {
     const v = el.value.trim();
-    if (v === '') delete prices[el.dataset.p]; else prices[el.dataset.p] = Math.max(0, Math.round(Number(v)));
-    put(PKEY, prices);
+    setP(el.dataset.p, v === '' || isNaN(Number(v)) ? null : Math.max(0, Math.round(Number(v))));
     el.blur(); renderLists();
   } else if (el.id === 'budget-in') {
-    budgetMax = Math.max(0, Math.round(Number(el.value) || 0)); put(BKEY, budgetMax); renderProgress();
+    S.g = { v: Math.max(0, Math.round(Number(el.value) || 0)), t: Date.now() }; commit(); renderProgress();
   }
 });
 // 輸入價格時即時更新金額（不重畫列表）
 document.addEventListener('input', e => {
   const el = e.target; if (!el.dataset || !el.dataset.p) return;
   const v = el.value.trim();
-  if (v === '') delete prices[el.dataset.p]; else if (!isNaN(Number(v))) prices[el.dataset.p] = Math.max(0, Math.round(Number(v)));
-  put(PKEY, prices);
+  if (v === '' || !isNaN(Number(v))) setP(el.dataset.p, v === '' ? null : Math.max(0, Math.round(Number(v))));
   document.querySelectorAll('input[data-p]').forEach(o => { if (o !== el && o.dataset.p === el.dataset.p) o.value = el.value; });
   renderProgress();
 });
 $('#ph-close').addEventListener('click', () => $('#phrase').classList.remove('on'));
 $('#reset').addEventListener('click', () => $('#confirm').classList.add('on'));
 $('#no').addEventListener('click', () => $('#confirm').classList.remove('on'));
-$('#yes').addEventListener('click', () => { bought = {}; prices = {}; put(KEY, bought); put(PKEY, prices); renderLists(); $('#confirm').classList.remove('on'); });
+$('#yes').addEventListener('click', () => { const t = Date.now();
+  for (const k in S.b) S.b[k] = { v: false, t }; for (const k in S.p) S.p[k] = { v: null, t };
+  commit(); renderLists(); $('#confirm').classList.remove('on'); });
+
+// 雲端同步（Google 試算表）
+const meta = {};
+for (const s of D.shops) s.groups.forEach((g, gi) => g.items.forEach(it => { meta[ik(s, gi, it)] = { shop: s.name + (s.groups.length > 1 ? '・' + g.title : ''), item: it.name, size: it.size, ref: it.price }; }));
+let syncTimer = null, syncing = false, again = false, lastOk = 0;
+const typing = () => document.activeElement && document.activeElement.tagName === 'INPUT';
+function syncMsg(t, bad) { const e = $('#sync'); if (e) { e.textContent = t; e.style.color = bad ? 'var(--warn)' : ''; } }
+function queueSync(ms) { if (!D.syncUrl) return; clearTimeout(syncTimer); syncTimer = setTimeout(sync, ms ?? 800); }
+async function sync() {
+  if (!D.syncUrl) return;
+  if (syncing) { again = true; return; }
+  syncing = true; syncMsg('同步中…');
+  try {
+    const res = await fetch(D.syncUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ state: S, meta, budgetDefault: D.budgetMax }) });
+    const remote = await res.json();
+    const before = JSON.stringify(S);
+    S = mergeS(S, remote); put(SKEY, S); derive();
+    if (JSON.stringify(S) !== before && !typing()) renderLists();
+    lastOk = Date.now();
+    syncMsg('已同步到雲端・' + new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }));
+  } catch (e) {
+    syncMsg(navigator.onLine === false ? '目前沒有網路，資料先存在手機裡，有網路會自動同步' : '同步失敗，資料先存在手機裡，稍後會再試', true);
+  } finally {
+    syncing = false;
+    if (again) { again = false; queueSync(300); }
+  }
+}
+if (D.syncUrl) {
+  syncMsg('連線中…');
+  sync();
+  setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+  window.addEventListener('online', () => sync());
+} else syncMsg('尚未設定雲端同步，資料只存在這支手機裡。');
 
 renderLists();
 show(load(TABKEY, 'uji'));
