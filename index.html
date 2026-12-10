@@ -222,6 +222,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
   n：地圖和列表上顯示的編號。lat / lng：地圖圖釘座標。
   slot：同一個 slot 的組別只要買到其中一組，其他組會自動標成跳過（例如一保堂本店 / 高島屋一保堂）。
   optional：備案組別，不算進完成進度。
+  max：這組最多可以買幾件（沒寫就是 1）。
 -->
 <script type="application/json" id="data">
 {
@@ -238,7 +239,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
   ],
   "budget": "全部買齊約 ¥33,000–36,000，請帶現金。有缺貨或價格不同的地方，照規則換下一款就好。",
   "budgetMax": 36000,
-  "imageRoute": "uji-route.jpg",
+  "imageRoute": "uji-route.png",
   "shops": [
     {
       "id": "s1", "n": 1, "area": "uji",
@@ -266,10 +267,10 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
       "maps": "https://www.google.com/maps/search/?api=1&query=%E5%B1%B1%E6%94%BF%E5%B0%8F%E5%B1%B1%E5%9C%92+%E6%9C%AC%E7%A4%BE+%E5%AE%87%E6%B2%BB%E5%B8%82%E5%B0%8F%E5%80%89%E7%94%BA%E4%B9%85%E4%BF%9D96",
       "lat": 34.8968, "lng": 135.7908,
       "hours": "週二 9:00–11:45、13:00–16:45（中午休息）",
-      "limit": "沒有公布上限，買 1 罐",
+      "limit": "沒有公布上限，最多買 2 罐",
       "note": "11:45–13:00 午休，一定要在 11:45 前到。順路可看森半（TEA SQUARE MORIHAN）。",
       "groups": [
-        { "title": "抹茶（買 1 罐）", "slot": "yamamasa", "items": [
+        { "title": "抹茶（最多買 2 罐）", "slot": "yamamasa", "max": 2, "items": [
           { "name": "小倉山", "size": "30g", "price": 2808 },
           { "name": "四方の薫", "size": "30g", "price": 2268 },
           { "name": "式部の昔", "size": "30g", "price": 3348 }
@@ -317,8 +318,8 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
     {
       "id": "s7", "n": 2, "area": "kyoto",
       "name": "一保堂茶舗 京都本店",
-      "address": "寺町通二条上ル",
-      "maps": "https://www.google.com/maps/search/?api=1&query=%E4%B8%80%E4%BF%9D%E5%A0%82%E8%8C%B6%E8%88%97+%E4%BA%AC%E9%83%BD%E6%9C%AC%E5%BA%97+%E4%BA%AC%E9%83%BD%E5%B8%82%E4%B8%AD%E4%BA%AC%E5%8C%BA%E5%AF%BA%E7%94%BA%E9%80%9A%E4%BA%8C%E6%9D%A1%E4%B8%8A%E3%83%AB",
+      "address": "中京区常盤木町52（寺町通二条上ル）",
+      "maps": "https://www.google.com/maps/search/?api=1&query=%E4%B8%80%E4%BF%9D%E5%A0%82%E8%8C%B6%E8%88%97+%E4%BA%AC%E9%83%BD%E6%9C%AC%E5%BA%97+%E4%BA%AC%E9%83%BD%E5%B8%82%E4%B8%AD%E4%BA%AC%E5%8C%BA%E5%B8%B8%E7%9B%A4%E6%9C%A8%E7%94%BA52",
       "lat": 35.0133, "lng": 135.7676,
       "hours": "10:00–17:00",
       "limit": "現場確認",
@@ -360,7 +361,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
     {
       "id": "s8", "n": 4, "area": "kyoto",
       "name": "原田茶具商店",
-      "address": "下京區立売東町19-4（四条富小路）",
+      "address": "下京区立売東町19-4（四条富小路）",
       "maps": "https://www.google.com/maps/search/?api=1&query=%E5%8E%9F%E7%94%B0%E8%8C%B6%E5%85%B7%E5%95%86%E5%BA%97+%E4%BA%AC%E9%83%BD%E5%B8%82%E4%B8%8B%E4%BA%AC%E5%8C%BA%E7%AB%8B%E5%A3%B2%E6%9D%B1%E7%94%BA19-4",
       "lat": 35.0041, "lng": 135.7645,
       "hours": "10:00–17:00",
@@ -469,7 +470,9 @@ const maps = {};
 // 每個品項的 key：店 id + 組別序號 + 品名（沿用舊版，舊的勾選紀錄不會不見）
 const ik = (s, gi, it) => s.id + '|' + gi + '|' + it.name;
 const slotOf = (s, gi) => s.groups[gi].slot || (s.id + '|' + gi);
-const groupDone = (s, gi) => s.groups[gi].items.some(it => bought[ik(s, gi, it)]);
+const groupCount = (s, gi) => s.groups[gi].items.filter(it => bought[ik(s, gi, it)]).length;
+const groupDone = (s, gi) => groupCount(s, gi) > 0;
+const groupFull = (s, gi) => groupCount(s, gi) >= (s.groups[gi].max || 1);
 // 同 slot 的其他組已買到 → 回傳那家店
 const slotDoneElsewhere = (s, gi) => {
   const sl = slotOf(s, gi);
@@ -503,7 +506,7 @@ function distTxt(m) {
 function itemHTML(s, gi, it, gskip) {
   const k = ik(s, gi, it), on = !!bought[k];
   const other = !on && boughtElsewhere(s, it);
-  const gDone = !on && groupDone(s, gi);
+  const gDone = !on && groupFull(s, gi);
   const skip = !on && (other || gDone || gskip);
   const priceCell = it.price == null
     ? `<label class="yen">¥<input type="number" inputmode="numeric" min="0" step="1" placeholder="輸入價格" data-p="${esc(k)}" value="${prices[k] != null ? esc(prices[k]) : ''}" aria-label="${esc(it.name)} 價格"></label>`
@@ -512,7 +515,7 @@ function itemHTML(s, gi, it, gskip) {
     <label class="ck"><input type="checkbox" data-k="${esc(k)}"${on ? ' checked' : ''} aria-label="已購買 ${esc(it.name)}">
     <span><span class="iname jp">${esc(it.name)}</span>${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ''}
     <span class="isub">${esc(it.size)}${on ? (it.size ? '・' : '') + '已購買' : ''}</span>
-    ${other ? `<span class="skipnote">已在 ${esc(other.name)} 買過，跳過</span>` : gDone ? '<span class="skipnote">這組已買到，不用再買</span>' : (skip && gskip) ? `<span class="skipnote">已在 ${esc(gskip.name)} 買到，跳過</span>` : ''}</span></label>
+    ${other ? `<span class="skipnote">已在 ${esc(other.name)} 買過，跳過</span>` : gDone ? `<span class="skipnote">這組已買到${(s.groups[gi].max || 1) > 1 ? ' ' + s.groups[gi].max + ' 罐' : ''}，不用再買</span>` : (skip && gskip) ? `<span class="skipnote">已在 ${esc(gskip.name)} 買到，跳過</span>` : ''}</span></label>
     ${priceCell}</div>`;
 }
 function cardHTML(s) {
