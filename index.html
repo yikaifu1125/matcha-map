@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>抹茶代購地圖</title>
-<meta name="claude:search" content="給朋友在京都和宇治代買抹茶用的手機網頁。分成宇治與京都市兩張地圖，每家店列出要買的品項、限購與營業時間，可以勾選已買到並一鍵導航。另有宇治一日行程表。風格像茶舖包裝，抹茶綠配和紙米白。">
+<meta name="claude:search" content="給朋友在京都和宇治代買抹茶用的手機網頁。分成宇治與京都市兩張地圖，每家店列出要買的品項、限購與營業時間，可以勾選已購買、輸入實付價格並一鍵導航。另有宇治一日行程表、京都市建議路線與預算進度頁。風格像茶舖包裝，抹茶綠配和紙米白。">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -12,7 +12,7 @@
 /*
 VOICE: 安靜、親切，像茶舖店員遞來的一張手寫購物單
 IDEA: 抹茶罐的包裝紙：和紙米白底、抹茶綠色帶、焙茶綠封條與圓形印章
-PICTURE: 地圖本身就是主角，店家是綠色圓形印章編號
+PICTURE: 地圖本身就是主角，店家是綠色實心圓編號
 COLOUR and TYPE: #7A9A58 主色、#4F6836 文字與邊框、#C5D5B2 襯底、#F7F5F0 和紙底；標題 Shippori Mincho，內文 Noto Sans TC
 LAYOUT: 單欄、底部大分頁列（單手拇指可及）、卡片點開看細節
 */
@@ -35,13 +35,15 @@ h2{font-size:26px;line-height:1.2;margin:22px 0 10px;color:var(--deep)}
 .map{height:46vh;min-height:300px;border:2px solid var(--deep);border-radius:14px;overflow:hidden;margin-top:14px;background:var(--pale);position:relative}
 .maptip{position:absolute;inset:auto 8px 8px 8px;z-index:500;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;display:none}
 .loc{font-size:15px;color:var(--muted);margin:8px 2px 0}
-.pin{width:38px;height:38px;border-radius:50%;background:var(--main);color:#fff;border:3px solid #fff;box-shadow:0 2px 6px #0005;display:grid;place-items:center;font:800 18px "Shippori Mincho",serif}
+/* 編號：一般數字＋抹茶綠實心圓，白字，無外框 */
+.pin,.no,.badge{border-radius:50%;background:#7A9A58;color:#fff;border:0;display:grid;place-items:center;font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.pin{width:36px;height:36px;font-size:18px;box-shadow:0 2px 6px #0004}
+.no{flex:none;width:46px;height:46px;font-size:22px}
+.badge{display:inline-grid;flex:none;width:28px;height:28px;font-size:16px;vertical-align:-6px;margin-right:6px}
 .me{width:20px;height:20px;border-radius:50%;background:#2f7de1;border:3px solid #fff;box-shadow:0 0 0 6px #2f7de155}
 .card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;margin:12px 0;overflow:hidden}
 .card.open{border-color:var(--deep)}
 .chead{display:flex;gap:12px;align-items:center;width:100%;padding:14px;background:none;border:0;color:inherit;text-align:left;font:inherit;cursor:pointer;min-height:72px}
-.no{flex:none;width:46px;height:46px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font:800 22px "Shippori Mincho",serif}
-.card.done .no{background:var(--deep)}
 .cname{display:block;font-weight:700;font-size:19px;line-height:1.35}
 .cmeta{display:block;font-size:15px;color:var(--muted);margin-top:2px}
 .cmeta b{color:var(--deep)}
@@ -55,16 +57,21 @@ dt{color:var(--muted)}dd{margin:0}
 .grp{margin-top:16px}
 .grp h3{font-size:19px;margin:0 0 4px;color:var(--deep)}
 .grp .gl{font-size:15px;color:var(--muted);margin-bottom:6px}
-.item{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);min-height:60px;cursor:pointer}
-.item input{appearance:none;flex:none;width:32px;height:32px;border:2.5px solid var(--deep);border-radius:8px;margin:0;display:grid;place-items:center;background:var(--paper)}
-.item input:checked{background:var(--main);border-color:var(--main)}
-.item input:checked::after{content:"";width:9px;height:16px;border:solid #fff;border-width:0 3.5px 3.5px 0;transform:translateY(-2px) rotate(45deg)}
+.grp.gskip h3,.grp.gskip .gl{opacity:.6}
+.item{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);min-height:60px}
+.item label.ck{display:flex;align-items:center;gap:12px;flex:1;cursor:pointer;min-height:44px}
+.item input[type=checkbox]{appearance:none;flex:none;width:32px;height:32px;border:2.5px solid var(--deep);border-radius:8px;margin:0;display:grid;place-items:center;background:var(--paper)}
+.item input[type=checkbox]:checked{background:var(--main);border-color:var(--main)}
+.item input[type=checkbox]:checked::after{content:"";width:9px;height:16px;border:solid #fff;border-width:0 3.5px 3.5px 0;transform:translateY(-2px) rotate(45deg)}
 .item input:focus-visible{outline:3px solid var(--main);outline-offset:2px}
 .iname{font-size:19px;font-weight:600}
 .isub{font-size:15px;color:var(--muted)}
 .tag{display:inline-block;font-size:13px;background:var(--deep);color:var(--bg);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-weight:500}
 .price{margin-left:auto;flex:none;font-size:17px;white-space:nowrap;text-align:right}
-.item.skip{opacity:.5}.item.skip .iname{text-decoration:line-through}
+.yen{display:inline-flex;align-items:center;gap:2px;flex:none;font-size:17px;white-space:nowrap}
+.yen input{width:6.2em;height:44px;font:16px "Noto Sans TC",sans-serif;text-align:right;border:2px solid var(--deep);border-radius:10px;padding:0 8px;background:var(--paper);color:var(--ink)}
+.yen input::placeholder{color:var(--muted);font-size:14px}
+.item.skip .ck{opacity:.5}.item.skip .iname{text-decoration:line-through}
 .skipnote{display:block;font-size:14px;color:var(--warn);font-weight:500}
 .btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:14px;font:700 17px "Noto Sans TC",sans-serif;text-decoration:none;border:2px solid var(--deep);background:var(--paper);color:var(--deep);cursor:pointer;padding:6px 10px;text-align:center}
@@ -77,17 +84,40 @@ dt{color:var(--muted)}dd{margin:0}
 .key div{flex:1;background:var(--deep);color:var(--bg);border-radius:14px;padding:10px 12px}
 .key b{display:block;font:800 30px/1.1 "Shippori Mincho",serif}
 .key span{font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.stats div{background:var(--pale);border-radius:12px;padding:8px 10px}
+.stats span{display:block;font-size:14px;color:var(--muted)}
+.stats b{display:block;font-size:clamp(17px,5vw,22px);color:var(--deep);white-space:nowrap}
+.stats .neg b{color:var(--warn)}
+.paid{list-style:none;margin:10px 0 0;padding:0}
+.paid li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.paid .pn{flex:1;font-size:16px;line-height:1.4}
+.paid .pn small{display:block;color:var(--muted);font-size:14px}
+.empty{font-size:15px;color:var(--muted);margin:8px 0 0}
+.bud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px;margin:6px 0}
 .tl{list-style:none;margin:0;padding:0}
 .tl li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .tl .t{font:800 22px/1.2 "Shippori Mincho",serif;color:var(--deep);white-space:nowrap}
 .tl li.hot{background:var(--pale);border-radius:12px;padding:12px 8px;border:0;margin:4px -8px}
 .tl .p{font-weight:700;font-size:18px}.tl .d{font-size:16px}.tl .r{font-size:15px;color:var(--muted)}
+.rimg{margin:6px 0 12px;display:none}.rimg.on{display:block}
+.rimg button{display:block;width:100%;padding:0;border:2px solid var(--deep);border-radius:14px;overflow:hidden;background:var(--paper);cursor:zoom-in}
+.rimg img{display:block;width:100%;height:auto}
+.rimg figcaption{font-size:14px;color:var(--muted);margin-top:4px;text-align:center}
+.zoom{position:fixed;inset:0;z-index:2100;background:#1d2417f2;display:none;flex-direction:column}
+.zoom.on{display:flex}
+.zoom .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.zoom img{display:block;width:100%;height:auto}.zoom.big img{width:220%;max-width:none}
+.zoom .bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.zoom .btn{background:#F7F5F0;color:#4F6836;border-color:#F7F5F0}
 details{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;margin:10px 0}
 summary{padding:14px;min-height:56px;cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"＋";margin-left:auto;color:var(--deep)}details[open] summary::after{content:"－"}
 summary small{font-weight:400;font-size:15px;color:var(--muted);width:100%}
 details .in{padding:0 14px 14px;font-size:16px}details .in p{margin:6px 0}
+.extra{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:16px}
+.extra b{font-size:17px}.extra a{color:var(--deep);font-weight:700}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--deep);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{min-height:72px;border:0;background:none;color:var(--bg);opacity:.75;font:700 17px "Noto Sans TC",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav.tabs button small{font-size:13px;font-weight:400}
@@ -124,6 +154,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 <ul class="tl" id="plan"></ul>
 <h2>小倉 → 宇治 交通方式</h2>
 <p style="font-size:16px;margin:0 0 6px">從山政出發，到達時間是指到平等院的大約時間。</p>
+<figure class="rimg" id="rimg"><button type="button" id="rimg-open" aria-label="放大交通地圖"><img id="rimg-img" alt="小倉到宇治交通方式地圖"></button><figcaption>點圖片可以放大</figcaption></figure>
 <div id="routes"></div>
 <p class="foot"><a href="" id="planmap" style="color:var(--deep)">看行程地圖大圖（Google 雲端硬碟）</a></p>
 </section>
@@ -131,9 +162,14 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 <section class="view" id="v-kyoto">
 <div class="map" id="map-kyoto"><div class="maptip"></div></div>
 <p class="loc" data-loc></p>
-<h2>京都市 3 處</h2>
+<h2>京都市建議路線</h2>
+<p class="note" id="kplan-note"></p>
+<ul class="tl" id="kplan"></ul>
+<h2>京都市 5 家</h2>
 <p style="font-size:16px;margin:0">飯店：京都十字飯店（三条河原町附近）</p>
 <div id="list-kyoto"></div>
+<h2>補充</h2>
+<div id="extras"></div>
 </section>
 
 <section class="view" id="v-rules">
@@ -144,16 +180,23 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 </div>
 <div class="summary">
 <h2 style="margin-top:4px">預算與進度</h2>
-<p id="budget" style="margin:4px 0"></p>
+<p id="budget" style="margin:4px 0;font-size:16px"></p>
+<label class="bud" for="budget-in">預算上限 <span class="yen">¥<input id="budget-in" type="number" inputmode="numeric" min="0" step="1"></span></label>
+<div class="stats">
+<div><span>已花</span><b id="st-spent">¥0</b></div>
+<div id="st-left-box"><span>剩餘預算</span><b id="st-left">¥0</b></div>
+<div><span>完成</span><b id="st-prog">0 / 0</b></div>
+</div>
 <div class="prog"><i id="progbar"></i></div>
-<p id="progtxt" style="font-size:16px;margin:0"></p>
-<p id="spent" style="font-size:16px;margin:4px 0 0"></p>
+<p id="progtxt" style="font-size:15px;margin:0;color:var(--muted)"></p>
+<h3 style="font-size:19px;margin:16px 0 0;color:var(--deep)">已購買</h3>
+<ul class="paid" id="paid"></ul>
 </div>
 <div class="summary">
-<button class="btn" style="width:100%" id="reset">清除所有勾選</button>
+<button class="btn" style="width:100%" id="reset">清除所有勾選和價格</button>
 <div class="confirm" id="confirm"><button class="btn pri" style="flex:1" id="yes">確定清除</button><button class="btn" style="flex:1" id="no">取消</button></div>
 </div>
-<p class="foot">勾選紀錄只存在這支手機的瀏覽器裡。距離是直線距離，步行時間是估算，實際以導航為準。</p>
+<p class="foot">勾選和價格只存在這支手機的瀏覽器裡。距離是直線距離，步行時間是估算，實際以導航為準。</p>
 </section>
 </main>
 
@@ -169,8 +212,17 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 <p id="ph-zh"></p>
 <button class="btn" id="ph-close">關閉</button>
 </div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="交通地圖大圖">
+<div class="sc"><img id="zoom-img" alt="小倉到宇治交通方式地圖（大圖）"></div>
+<div class="bar"><button class="btn" id="zoom-size">放大 / 縮小</button><button class="btn" id="zoom-close">關閉</button></div>
+</div>
 
-<!-- ============ 資料區：要改店家、品項、價格、座標、行程，只改這一段 JSON ============ -->
+<!-- ============ 資料區：要改店家、品項、價格、座標、行程，只改這一段 JSON ============
+  price：參考價（數字）。填 null 代表沒有參考價，網頁上會變成可以自己輸入價格的欄位。
+  n：地圖和列表上顯示的編號。lat / lng：地圖圖釘座標。
+  slot：同一個 slot 的組別只要買到其中一組，其他組會自動標成跳過（例如一保堂本店 / 高島屋一保堂）。
+  optional：備案組別，不算進完成進度。
+-->
 <script type="application/json" id="data">
 {
   "phrase": {
@@ -185,9 +237,11 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
     "付款：請準備現金。伊藤久右衛門的抹茶和數穗茶筅以現場標價為準。"
   ],
   "budget": "全部買齊約 ¥33,000–36,000，請帶現金。有缺貨或價格不同的地方，照規則換下一款就好。",
+  "budgetMax": 36000,
+  "imageRoute": "uji-route.jpg",
   "shops": [
     {
-      "id": "s1", "no": "①", "area": "uji",
+      "id": "s1", "n": 1, "area": "uji",
       "name": "丸久小山園 本社直売店",
       "address": "宇治市小倉町寺内86",
       "maps": "https://www.google.com/maps/search/?api=1&query=%E4%B8%B8%E4%B9%85%E5%B0%8F%E5%B1%B1%E5%9C%92+%E6%9C%AC%E7%A4%BE%E7%9B%B4%E5%A3%B2%E5%BA%97+%E5%AE%87%E6%B2%BB%E5%B8%82%E5%B0%8F%E5%80%89%E7%94%BA%E5%AF%BA%E5%86%8586",
@@ -197,16 +251,16 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
       "note": "建議 9 點開門就先去。",
       "groups": [
         { "title": "抹茶（限購 1 件）", "items": [
-          { "name": "巨椋の苑", "size": "20g", "price": "¥3,672", "tag": "本店限定" },
-          { "name": "聖夜の白", "size": "40g", "price": "¥4,752" },
-          { "name": "金輪", "size": "40g", "price": "¥6,048" },
-          { "name": "和光", "size": "40g", "price": "¥4,752" },
-          { "name": "又玄", "size": "40g", "price": "¥3,888" }
+          { "name": "巨椋の苑", "size": "20g", "price": 3672, "tag": "本店限定" },
+          { "name": "聖夜の白", "size": "40g", "price": 4752 },
+          { "name": "金輪", "size": "40g", "price": 6048 },
+          { "name": "和光", "size": "40g", "price": 4752 },
+          { "name": "又玄", "size": "40g", "price": 3888 }
         ]}
       ]
     },
     {
-      "id": "s2", "no": "②", "area": "uji",
+      "id": "s2", "n": 2, "area": "uji",
       "name": "山政小山園 本社",
       "address": "宇治市小倉町久保96",
       "maps": "https://www.google.com/maps/search/?api=1&query=%E5%B1%B1%E6%94%BF%E5%B0%8F%E5%B1%B1%E5%9C%92+%E6%9C%AC%E7%A4%BE+%E5%AE%87%E6%B2%BB%E5%B8%82%E5%B0%8F%E5%80%89%E7%94%BA%E4%B9%85%E4%BF%9D96",
@@ -215,15 +269,15 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
       "limit": "沒有公布上限，買 1 罐",
       "note": "11:45–13:00 午休，一定要在 11:45 前到。順路可看森半（TEA SQUARE MORIHAN）。",
       "groups": [
-        { "title": "抹茶（買 1 罐）", "items": [
-          { "name": "小倉山", "size": "30g", "price": "¥2,808" },
-          { "name": "四方の薫", "size": "30g", "price": "¥2,268" },
-          { "name": "式部の昔", "size": "30g", "price": "¥3,348" }
+        { "title": "抹茶（買 1 罐）", "slot": "yamamasa", "items": [
+          { "name": "小倉山", "size": "30g", "price": 2808 },
+          { "name": "四方の薫", "size": "30g", "price": 2268 },
+          { "name": "式部の昔", "size": "30g", "price": 3348 }
         ]}
       ]
     },
     {
-      "id": "s3", "no": "③", "area": "uji",
+      "id": "s3", "n": 3, "area": "uji",
       "name": "伊藤久右衛門 JR宇治駅前店",
       "address": "宇治市宇治宇文字16-1",
       "maps": "https://www.google.com/maps/search/?api=1&query=%E4%BC%8A%E8%97%A4%E4%B9%85%E5%8F%B3%E8%A1%9B%E9%96%80+JR%E5%AE%87%E6%B2%BB%E9%A7%85%E5%89%8D%E5%BA%97+%E5%AE%87%E6%B2%BB%E5%B8%82%E5%AE%87%E6%B2%BB%E5%AE%87%E6%96%87%E5%AD%9716-1",
@@ -233,88 +287,138 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
       "note": "從宇治上神社走回 JR 宇治站約 15 分。",
       "groups": [
         { "title": "抹茶 1 罐", "items": [
-          { "name": "碾上", "size": "20g", "price": "現場標價" },
-          { "name": "清寿の森", "size": "20g", "price": "現場標價" }
+          { "name": "碾上", "size": "20g", "price": null },
+          { "name": "清寿の森", "size": "20g", "price": null }
         ]},
         { "title": "茶筅 1 支", "items": [
-          { "name": "八十本立茶筅", "size": "", "price": "¥2,970" }
+          { "name": "八十本立茶筅", "size": "", "price": 2970 }
         ]}
       ]
     },
     {
-      "id": "s4", "no": "④", "area": "kyoto",
+      "id": "s4", "n": 1, "area": "kyoto",
       "name": "丸久小山園 西洞院店",
-      "address": "京都市中京区西洞院通御池下ル三坊西洞院町561",
+      "address": "中京區西洞院通御池下ル561",
       "maps": "https://www.google.com/maps/search/?api=1&query=%E4%B8%B8%E4%B9%85%E5%B0%8F%E5%B1%B1%E5%9C%92+%E8%A5%BF%E6%B4%9E%E9%99%A2%E5%BA%97+%E4%BA%AC%E9%83%BD%E5%B8%82%E4%B8%AD%E4%BA%AC%E5%8C%BA%E8%A5%BF%E6%B4%9E%E9%99%A2%E9%80%9A%E5%BE%A1%E6%B1%A0%E4%B8%8B%E3%83%AB%E4%B8%89%E5%9D%8A%E8%A5%BF%E6%B4%9E%E9%99%A2%E7%94%BA561",
       "lat": 35.0093, "lng": 135.7535,
-      "hours": "現場確認",
-      "limit": "抹茶 1 件",
-      "note": "",
+      "hours": "9:30–18:00",
+      "limit": "抹茶限購 1 件",
+      "note": "週三、每月第 3 個週二公休（12/15、12/16 不能去）。",
       "groups": [
         { "title": "抹茶（限購 1 件）", "items": [
-          { "name": "雅の院", "size": "20g", "price": "¥3,672", "tag": "西洞院店限定" },
-          { "name": "聖夜の白", "size": "40g", "price": "¥4,752" },
-          { "name": "金輪", "size": "40g", "price": "¥6,048" },
-          { "name": "和光", "size": "40g", "price": "¥4,752" },
-          { "name": "又玄", "size": "40g", "price": "¥3,888" }
+          { "name": "雅の院", "size": "20g", "price": 3672, "tag": "西洞院店限定" },
+          { "name": "聖夜の白", "size": "40g", "price": 4752 },
+          { "name": "金輪", "size": "40g", "price": 6048 },
+          { "name": "和光", "size": "40g", "price": 4752 },
+          { "name": "又玄", "size": "40g", "price": 3888 }
         ]}
       ]
     },
     {
-      "id": "s5", "no": "⑤", "area": "kyoto",
-      "name": "京都高島屋 B1 茶舖區",
-      "address": "京都市下京区四条通河原町西入真町52",
+      "id": "s7", "n": 2, "area": "kyoto",
+      "name": "一保堂茶舗 京都本店",
+      "address": "寺町通二条上ル",
+      "maps": "https://www.google.com/maps/search/?api=1&query=%E4%B8%80%E4%BF%9D%E5%A0%82%E8%8C%B6%E8%88%97+%E4%BA%AC%E9%83%BD%E6%9C%AC%E5%BA%97+%E4%BA%AC%E9%83%BD%E5%B8%82%E4%B8%AD%E4%BA%AC%E5%8C%BA%E5%AF%BA%E7%94%BA%E9%80%9A%E4%BA%8C%E6%9D%A1%E4%B8%8A%E3%83%AB",
+      "lat": 35.0133, "lng": 135.7676,
+      "hours": "10:00–17:00",
+      "limit": "現場確認",
+      "note": "12/23 休。這裡買到的話，高島屋就跳過一保堂。",
+      "groups": [
+        { "title": "抹茶（買 1 罐）", "slot": "ippodo", "items": [
+          { "name": "明昔", "size": "20g", "price": 3024 },
+          { "name": "松の壽", "size": "20g", "price": 4320 }
+        ]}
+      ]
+    },
+    {
+      "id": "s5", "n": 3, "area": "kyoto",
+      "name": "京都高島屋 B1",
+      "address": "四条河原町",
       "maps": "https://www.google.com/maps/search/?api=1&query=%E4%BA%AC%E9%83%BD%E9%AB%98%E5%B3%B6%E5%B1%8B+%E4%BA%AC%E9%83%BD%E5%B8%82%E4%B8%8B%E4%BA%AC%E5%8C%BA%E5%9B%9B%E6%9D%A1%E9%80%9A%E6%B2%B3%E5%8E%9F%E7%94%BA%E8%A5%BF%E5%85%A5%E7%9C%9F%E7%94%BA52",
       "lat": 35.0036, "lng": 135.7685,
-      "hours": "現場確認",
+      "hours": "10:30–20:00",
       "limit": "同一層有三家，各買 1 件",
       "note": "",
       "groups": [
-        { "title": "丸久小山園", "limit": "限購抹茶 1 件", "items": [
-          { "name": "彩都の薫", "size": "20g", "price": "¥2,841", "tag": "高島屋限定" },
-          { "name": "聖夜の白", "size": "40g", "price": "¥4,752" },
-          { "name": "金輪", "size": "40g", "price": "¥6,048" },
-          { "name": "和光", "size": "40g", "price": "¥4,752" },
-          { "name": "又玄", "size": "40g", "price": "¥3,888" }
+        { "title": "丸久小山園", "limit": "限購 1 件", "items": [
+          { "name": "彩都の薫", "size": "20g", "price": 2841, "tag": "高島屋限定" },
+          { "name": "聖夜の白", "size": "40g", "price": 4752 },
+          { "name": "金輪", "size": "40g", "price": 6048 },
+          { "name": "和光", "size": "40g", "price": 4752 },
+          { "name": "又玄", "size": "40g", "price": 3888 }
         ]},
-        { "title": "一保堂茶舗", "limit": "有限購，件數看當天規定，買 1 罐", "items": [
-          { "name": "明昔", "size": "20g", "price": "¥3,024" },
-          { "name": "松の壽", "size": "20g", "price": "¥4,320" }
+        { "title": "一保堂茶舗", "limit": "本店沒買到才買", "slot": "ippodo", "items": [
+          { "name": "明昔", "size": "20g", "price": 3024 },
+          { "name": "松の壽", "size": "20g", "price": 4320 }
         ]},
-        { "title": "上林春松本店", "limit": "沒查到限購，買 1 罐", "items": [
-          { "name": "極昔", "size": "40g", "price": "¥4,320" },
-          { "name": "好の白", "size": "40g", "price": "¥3,564" }
+        { "title": "上林春松本店", "limit": "買 1 罐", "items": [
+          { "name": "極昔", "size": "40g", "price": 4320 },
+          { "name": "好の白", "size": "40g", "price": 3564 }
         ]}
       ]
     },
     {
-      "id": "s6", "no": "⑥", "area": "kyoto",
-      "name": "閑楽堂（吉田宗兵衛商店）",
-      "address": "京都市下京区寺町通仏光寺下ル恵美須之町527",
+      "id": "s8", "n": 4, "area": "kyoto",
+      "name": "原田茶具商店",
+      "address": "下京區立売東町19-4（四条富小路）",
+      "maps": "https://www.google.com/maps/search/?api=1&query=%E5%8E%9F%E7%94%B0%E8%8C%B6%E5%85%B7%E5%95%86%E5%BA%97+%E4%BA%AC%E9%83%BD%E5%B8%82%E4%B8%8B%E4%BA%AC%E5%8C%BA%E7%AB%8B%E5%A3%B2%E6%9D%B1%E7%94%BA19-4",
+      "lat": 35.0041, "lng": 135.7645,
+      "hours": "10:00–17:00",
+      "limit": "現場確認",
+      "note": "週三、週日休。",
+      "groups": [
+        { "title": "山政抹茶（備案）", "limit": "宇治沒買到山政才買", "slot": "yamamasa", "items": [
+          { "name": "小倉山", "size": "", "price": null },
+          { "name": "四方の薫", "size": "", "price": null },
+          { "name": "式部の昔", "size": "", "price": null }
+        ]},
+        { "title": "茶筅（備案）", "limit": "茶筅沒買到時的備案", "optional": true, "items": [
+          { "name": "茶筅", "size": "", "price": null }
+        ]}
+      ]
+    },
+    {
+      "id": "s6", "n": 5, "area": "kyoto",
+      "name": "閑楽堂 吉田宗兵衛商店",
+      "address": "寺町通仏光寺下ル527 2F",
       "maps": "https://www.google.com/maps/search/?api=1&query=%E9%96%91%E6%A5%BD%E5%A0%82+%E5%90%89%E7%94%B0%E5%AE%97%E5%85%B5%E8%A1%9B%E5%95%86%E5%BA%97+%E4%BA%AC%E9%83%BD%E5%B8%82%E4%B8%8B%E4%BA%AC%E5%8C%BA%E5%AF%BA%E7%94%BA%E9%80%9A%E4%BB%8F%E5%85%89%E5%AF%BA%E4%B8%8B%E3%83%AB%E6%81%B5%E7%BE%8E%E9%A0%88%E4%B9%8B%E7%94%BA527",
       "lat": 35.0017, "lng": 135.7677,
-      "hours": "現場確認",
+      "hours": "10:00–17:30",
       "limit": "現場確認",
-      "note": "店在 2 樓。",
+      "note": "週日、國定假日休。店在 2 樓。",
       "groups": [
         { "title": "茶筅 1 支", "items": [
-          { "name": "數穂（かずほ）茶筅", "size": "", "price": "現場標價" }
+          { "name": "數穂（かずほ）茶筅", "size": "", "price": null }
         ]}
       ]
     }
+  ],
+  "kyotoPlan": {
+    "note": "平日早上去，避開週三、週日、12/15、12/23。限定款容易賣完，請開門就到。",
+    "steps": [
+      { "t": "09:30", "n": 1, "p": "丸久小山園 西洞院店" },
+      { "t": "10:20", "n": 2, "p": "一保堂 京都本店" },
+      { "t": "11:10", "n": 3, "p": "京都高島屋 B1" },
+      { "t": "11:45", "n": 4, "p": "原田茶具商店" },
+      { "t": "12:15", "n": 5, "p": "閑楽堂" }
+    ]
+  },
+  "extras": [
+    { "title": "祇園：伊藤久右衛門 祇園四条店", "text": "10:30–18:30。有自家抹茶和八十本立茶筅。", "maps": "https://www.google.com/maps/search/?api=1&query=%E4%BC%8A%E8%97%A4%E4%B9%85%E5%8F%B3%E8%A1%9B%E9%96%80+%E7%A5%87%E5%9C%92%E5%9B%9B%E6%9D%A1%E5%BA%97" },
+    { "title": "京都站：JR 伊勢丹 B1", "text": "10:00–20:00。有丸久和上林。", "maps": "https://www.google.com/maps/search/?api=1&query=%E3%82%B8%E3%82%A7%E3%82%A4%E3%82%A2%E3%83%BC%E3%83%AB%E4%BA%AC%E9%83%BD%E4%BC%8A%E5%8B%A2%E4%B8%B9" }
   ],
   "planIntro": "早上先在近鐵小倉站附近買丸久和山政，中午到宇治市區吃飯、逛平等院，最後在 JR 宇治站買伊藤久右衛門再回京都。時間是估算，只有兩個時間要注意。",
   "planMap": "https://drive.google.com/file/d/11cETr4IuNrtHVc-xMoudZ1nYezsDE3IP/view",
   "plan": [
     { "t": "08:00", "p": "京阪三条 → 近鐵小倉", "d": "從飯店出發", "r": "京阪到丹波橋（約 15 分），同站轉近鐵京都線到小倉（約 10 分）。ICOCA、Suica 可刷。" },
     { "t": "08:45", "p": "近鐵小倉站", "d": "走到丸久本店", "r": "步行約 5 分，在門口等開門。" },
-    { "t": "09:00", "p": "① 丸久小山園 本店", "d": "買抹茶", "r": "限購 1 件，先問巨椋の苑。營業 9:00–17:00。", "hot": true },
-    { "t": "09:40", "p": "② 山政小山園 本社", "d": "買抹茶", "r": "步行約 10 分。11:45–13:00 午休，一定要在 11:45 前到。順路可看森半（TEA SQUARE MORIHAN）。", "hot": true },
+    { "t": "09:00", "n": 1, "p": "丸久小山園 本店", "d": "買抹茶", "r": "限購 1 件，先問巨椋の苑。營業 9:00–17:00。", "hot": true },
+    { "t": "09:40", "n": 2, "p": "山政小山園 本社", "d": "買抹茶", "r": "步行約 10 分。11:45–13:00 午休，一定要在 11:45 前到。順路可看森半（TEA SQUARE MORIHAN）。", "hot": true },
     { "t": "10:25", "p": "山政 → 平等院", "d": "移動", "r": "推薦近鐵＋JR（約 11:15 到）或計程車（約 10:45 到），詳見下面「小倉 → 宇治 交通方式」。" },
     { "t": "11:15", "p": "平等院", "d": "參觀", "r": "8:30–17:30，¥600。鳳凰堂內部另收 ¥300：9:00 起現場登記，9:30–16:10 每 20 分一梯，每梯 50 人，先到先得。" },
     { "t": "12:15", "p": "平等院表參道", "d": "午餐", "r": "很多茶蕎麥麵和抹茶甜點店。" },
     { "t": "13:30", "p": "宇治橋 → 中之島 → 朝霧橋 → 宇治上神社", "d": "散步", "r": "宇治上神社是世界遺產，約 9:00–16:30。" },
-    { "t": "15:30", "p": "③ 伊藤久右衛門 JR宇治駅前店", "d": "買抹茶 1 罐、八十本立茶筅 1 支", "r": "從宇治上神社走回 JR 宇治站約 15 分。營業 10:00–18:00。" },
+    { "t": "15:30", "n": 3, "p": "伊藤久右衛門 JR宇治駅前店", "d": "買抹茶 1 罐、八十本立茶筅 1 支", "r": "從宇治上神社走回 JR 宇治站約 15 分。營業 10:00–18:00。" },
     { "t": "16:15", "p": "JR 宇治站 → 京都站", "d": "回飯店", "r": "JR 奈良線約 20–30 分，再搭計程車或地鐵回飯店。" }
   ],
   "routes": [
@@ -353,24 +457,35 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY = 'matcha-bought-v1', TABKEY = 'matcha-tab-v1';
-let bought = {};
-try { bought = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { bought = {}; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(bought)); } catch (e) {} };
+const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
+const badge = n => n ? `<span class="badge">${esc(n)}</span>` : '';
+const KEY = 'matcha-bought-v1', PKEY = 'matcha-price-v1', BKEY = 'matcha-budget-v1', TABKEY = 'matcha-tab-v1';
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let bought = load(KEY, {}), prices = load(PKEY, {}), budgetMax = Number(load(BKEY, D.budgetMax)) || D.budgetMax;
 let me = null, openId = null;
 const maps = {};
 
-// 每個品項的 key：店 id + 群組序號 + 品名
+// 每個品項的 key：店 id + 組別序號 + 品名（沿用舊版，舊的勾選紀錄不會不見）
 const ik = (s, gi, it) => s.id + '|' + gi + '|' + it.name;
-// 某款在其他店已買到嗎（不重複規則）
+const slotOf = (s, gi) => s.groups[gi].slot || (s.id + '|' + gi);
+const groupDone = (s, gi) => s.groups[gi].items.some(it => bought[ik(s, gi, it)]);
+// 同 slot 的其他組已買到 → 回傳那家店
+const slotDoneElsewhere = (s, gi) => {
+  const sl = slotOf(s, gi);
+  for (const o of D.shops) o.groups.forEach((g, gj) => { if (!(o.id === s.id && gj === gi) && slotOf(o, gj) === sl && groupDone(o, gj)) throw o; });
+  return null;
+};
+const slotOther = (s, gi) => { try { return slotDoneElsewhere(s, gi); } catch (o) { return o; } };
+// 不重複規則：同款在其他店已買到
 const boughtElsewhere = (s, it) => {
   for (const o of D.shops) { if (o.id === s.id) continue;
     for (const [gi, g] of o.groups.entries()) for (const x of g.items)
       if (x.name === it.name && bought[ik(o, gi, x)]) return o; }
   return null;
 };
-const groupDone = (s, gi) => s.groups[gi].items.some(it => bought[ik(s, gi, it)]);
-const shopDone = s => s.groups.every((g, gi) => groupDone(s, gi));
+const shopDone = s => s.groups.every((g, gi) => g.optional || groupDone(s, gi) || slotOther(s, gi));
+const paidOf = (k, it) => (prices[k] != null && prices[k] !== '') ? Number(prices[k]) : (it.price != null ? Number(it.price) : null);
 
 function dist(s) {
   if (!me) return null;
@@ -385,60 +500,95 @@ function distTxt(m) {
   return '直線 ' + km + '・步行約 ' + (min > 120 ? '2 小時以上' : min + ' 分');
 }
 
-function itemHTML(s, gi, it) {
+function itemHTML(s, gi, it, gskip) {
   const k = ik(s, gi, it), on = !!bought[k];
   const other = !on && boughtElsewhere(s, it);
   const gDone = !on && groupDone(s, gi);
-  const skip = other || gDone;
-  return `<label class="item${skip ? ' skip' : ''}">
-    <input type="checkbox" data-k="${esc(k)}"${on ? ' checked' : ''} aria-label="已買到 ${esc(it.name)}">
+  const skip = !on && (other || gDone || gskip);
+  const priceCell = it.price == null
+    ? `<label class="yen">¥<input type="number" inputmode="numeric" min="0" step="1" placeholder="輸入價格" data-p="${esc(k)}" value="${prices[k] != null ? esc(prices[k]) : ''}" aria-label="${esc(it.name)} 價格"></label>`
+    : `<span class="price">${yen(it.price)}</span>`;
+  return `<div class="item${skip ? ' skip' : ''}">
+    <label class="ck"><input type="checkbox" data-k="${esc(k)}"${on ? ' checked' : ''} aria-label="已購買 ${esc(it.name)}">
     <span><span class="iname jp">${esc(it.name)}</span>${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ''}
-    <span class="isub">${esc(it.size)}${on ? '・已買到' : ''}</span>
-    ${other ? `<span class="skipnote">已在 ${esc(other.no)} 買過，跳過</span>` : gDone ? '<span class="skipnote">這組已買到，不用再買</span>' : ''}</span>
-    <span class="price">${esc(it.price)}</span></label>`;
+    <span class="isub">${esc(it.size)}${on ? (it.size ? '・' : '') + '已購買' : ''}</span>
+    ${other ? `<span class="skipnote">已在 ${esc(other.name)} 買過，跳過</span>` : gDone ? '<span class="skipnote">這組已買到，不用再買</span>' : (skip && gskip) ? `<span class="skipnote">已在 ${esc(gskip.name)} 買到，跳過</span>` : ''}</span></label>
+    ${priceCell}</div>`;
 }
 function cardHTML(s) {
   const d = distTxt(dist(s)), done = shopDone(s);
   return `<article class="card${openId === s.id ? ' open' : ''}${done ? ' done' : ''}" id="c-${s.id}">
   <button class="chead" data-open="${s.id}" aria-expanded="${openId === s.id}">
-    <span class="no">${esc(s.no)}</span>
+    <span class="no">${esc(s.n)}</span>
     <span><span class="cname jp">${esc(s.name)}</span>
     <span class="cmeta">${done ? '<b>✓ 這家買齊了</b>　' : ''}${d ? esc(d) : esc(s.hours)}</span></span>
     <span class="chev" aria-hidden="true">›</span></button>
   <div class="cbody">
     <dl><dt>地址</dt><dd class="jp">${esc(s.address)}</dd><dt>營業</dt><dd>${esc(s.hours || '現場確認')}</dd><dt>限購</dt><dd>${esc(s.limit || '現場確認')}</dd></dl>
     ${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}
-    ${s.groups.map((g, gi) => `<div class="grp"><h3 class="jp">${esc(g.title)}</h3>${g.limit ? `<div class="gl">${esc(g.limit)}</div>` : ''}${g.items.map(it => itemHTML(s, gi, it)).join('')}</div>`).join('')}
+    ${s.groups.map((g, gi) => { const gs = !groupDone(s, gi) && slotOther(s, gi);
+      return `<div class="grp${gs ? ' gskip' : ''}"><h3 class="jp">${esc(g.title)}</h3>${g.limit ? `<div class="gl">${esc(g.limit)}</div>` : ''}${g.items.map(it => itemHTML(s, gi, it, gs)).join('')}</div>`; }).join('')}
     <div class="btns"><a class="btn pri" href="${esc(s.maps)}" target="_blank" rel="noopener">用 Google 地圖導航</a><button class="btn" data-phrase>給店員看日文</button></div>
   </div></article>`;
 }
 function renderLists() {
   for (const area of ['uji', 'kyoto']) {
     let list = D.shops.filter(s => s.area === area);
-    if (me) list = list.slice().sort((a, b) => dist(a) - dist(b));
+    list = me ? list.slice().sort((a, b) => dist(a) - dist(b)) : list.slice().sort((a, b) => a.n - b.n);
     $('#list-' + area).innerHTML = list.map(cardHTML).join('');
   }
   renderProgress();
 }
 function renderProgress() {
-  let total = 0, got = 0, yen = 0, unknown = 0;
-  for (const s of D.shops) s.groups.forEach((g, gi) => { total++;
-    const it = g.items.find(x => bought[ik(s, gi, x)]);
-    if (it) { got++; const n = parseInt(String(it.price).replace(/[^\d]/g, ''), 10); if (n) yen += n; else unknown++; } });
-  $('#progbar').style.width = (got / total * 100) + '%';
-  $('#progtxt').textContent = `已買到 ${got} / ${total} 樣（每家店每一組買 1 樣）`;
-  $('#spent').textContent = got ? `已花約 ¥${yen.toLocaleString('ja-JP')}${unknown ? `，另有 ${unknown} 樣是現場標價` : ''}` : '';
+  const slots = new Map(), rows = [];
+  let spent = 0, unknown = 0;
+  for (const s of D.shops) s.groups.forEach((g, gi) => {
+    if (!g.optional) { const sl = slotOf(s, gi); slots.set(sl, slots.get(sl) || groupDone(s, gi)); }
+    g.items.forEach(it => { const k = ik(s, gi, it); if (!bought[k]) return;
+      const p = paidOf(k, it); if (p != null && !isNaN(p)) spent += p; else unknown++;
+      rows.push({ k, s, g, it, p, t: bought[k] }); });
+  });
+  const total = slots.size, got = [...slots.values()].filter(Boolean).length;
+  const left = budgetMax - spent;
+  $('#st-spent').textContent = yen(spent);
+  $('#st-left').textContent = (left < 0 ? '−' : '') + yen(Math.abs(left));
+  $('#st-left-box').classList.toggle('neg', left < 0);
+  $('#st-prog').textContent = got + ' / ' + total;
+  $('#progbar').style.width = (total ? got / total * 100 : 0) + '%';
+  $('#progtxt').textContent = `完成 ${got} / ${total} 組（每家店每一組買 1 樣，備案不算）${unknown ? `。有 ${unknown} 樣還沒填價格` : ''}`;
+  rows.sort((a, b) => a.t - b.t);
+  const pl = $('#paid');
+  if (!rows.length) { pl.innerHTML = '<li class="empty">還沒有勾選已購買的品項。</li>'; return; }
+  if (pl.contains(document.activeElement)) return; // 正在輸入時不重畫
+  pl.innerHTML = rows.map(r => `<li><span class="pn"><span class="jp" style="font-weight:600">${esc(r.it.name)}</span>${r.it.size ? ' ' + esc(r.it.size) : ''}<small>${esc(r.s.name)}${r.s.groups.length > 1 ? '・' + esc(r.g.title) : ''}</small></span>
+    <label class="yen">¥<input type="number" inputmode="numeric" min="0" step="1" placeholder="輸入價格" data-p="${esc(r.k)}" value="${r.p != null ? esc(r.p) : ''}" aria-label="${esc(r.it.name)} 實付金額"></label></li>`).join('');
 }
 
 // 靜態內容
 $('#rules').innerHTML = D.rules.map(r => `<li>${esc(r)}</li>`).join('');
 $('#budget').textContent = D.budget;
+$('#budget-in').value = budgetMax;
 $('#plan-intro').textContent = D.planIntro;
 $('#planmap').href = D.planMap;
-$('#plan').innerHTML = D.plan.map(p => `<li class="${p.hot ? 'hot' : ''}"><span class="t">${esc(p.t)}</span><span><div class="p">${esc(p.p)}</div><div class="d">${esc(p.d)}</div><div class="r">${esc(p.r)}</div></span></li>`).join('');
-$('#routes').innerHTML = D.routes.map((r, i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(r.title)}<small>${esc(r.meta)}</small></summary><div class="in">${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></details>`).join('');
+$('#plan').innerHTML = D.plan.map(p => `<li class="${p.hot ? 'hot' : ''}"><span class="t">${esc(p.t)}</span><span><div class="p">${badge(p.n)}${esc(p.p)}</div><div class="d">${esc(p.d)}</div><div class="r">${esc(p.r)}</div></span></li>`).join('');
+$('#routes').innerHTML = D.routes.map((r, i) => `<details${i === 0 ? ' open' : ''}><summary>${badge(i + 1)}${esc(r.title)}<small>${esc(r.meta)}</small></summary><div class="in">${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></details>`).join('');
+$('#kplan-note').textContent = D.kyotoPlan.note;
+$('#kplan').innerHTML = D.kyotoPlan.steps.map(p => `<li><span class="t">${esc(p.t)}</span><span class="p">${badge(p.n)}${esc(p.p)}</span></li>`).join('');
+$('#extras').innerHTML = D.extras.map(x => `<div class="extra"><b>${esc(x.title)}</b><br>${esc(x.text)}${x.maps ? `<br><a href="${esc(x.maps)}" target="_blank" rel="noopener">Google 地圖</a>` : ''}</div>`).join('');
 $('#ph-jp').textContent = D.phrase.jp;
 $('#ph-zh').textContent = D.phrase.zh;
+
+// 交通地圖圖片：檔案存在才顯示
+if (D.imageRoute) {
+  const im = $('#rimg-img');
+  im.onload = () => $('#rimg').classList.add('on');
+  im.src = D.imageRoute;
+  $('#zoom-img').src = D.imageRoute;
+}
+$('#rimg-open').addEventListener('click', () => { $('#zoom').classList.add('on'); $('#zoom-close').focus(); });
+$('#zoom-close').addEventListener('click', () => $('#zoom').classList.remove('on', 'big'));
+$('#zoom-size').addEventListener('click', () => $('#zoom').classList.toggle('big'));
+$('#zoom-img').addEventListener('click', () => $('#zoom').classList.toggle('big'));
 
 // 地圖
 function initMap(area) {
@@ -447,8 +597,8 @@ function initMap(area) {
   const m = L.map(el, { zoomControl: true, attributionControl: true });
   const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
   let errs = 0;
-  tiles.on('tileerror', () => { if (++errs === 3) { const t = el.querySelector('.maptip'); t.textContent = '底圖無法載入（這個預覽視窗不允許），店家相對位置仍可看，導航請按店家卡片裡的按鈕。'; t.style.display = 'block'; } });
-  const markers = shops.map(s => L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="pin">${esc(s.no)}</div>`, iconSize: [38, 38], iconAnchor: [19, 19] }) })
+  tiles.on('tileerror', () => { if (++errs === 3) { const t = el.querySelector('.maptip'); t.textContent = '底圖無法載入，店家相對位置仍可看，導航請按店家卡片裡的按鈕。'; t.style.display = 'block'; } });
+  const markers = shops.map(s => L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="pin">${esc(s.n)}</div>`, iconSize: [36, 36], iconAnchor: [18, 18] }) })
     .addTo(m).on('click', () => openCard(s.id, true)));
   m.fitBounds(L.featureGroup(markers).getBounds(), { padding: [40, 40] });
   maps[area] = { m, meMarker: null };
@@ -461,6 +611,7 @@ function placeMe(area) {
 }
 function setLoc(msg) { document.querySelectorAll('[data-loc]').forEach(p => p.textContent = msg); }
 let lastRender = 0;
+const typing = () => document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'number';
 if (navigator.geolocation) {
   setLoc('正在取得你的位置…');
   try {
@@ -468,7 +619,7 @@ if (navigator.geolocation) {
       me = { lat: p.coords.latitude, lng: p.coords.longitude };
       setLoc('藍點是你的位置，店家依距離由近到遠排列。');
       for (const a in maps) placeMe(a);
-      if (Date.now() - lastRender > 15000) { lastRender = Date.now(); renderLists(); }
+      if (Date.now() - lastRender > 15000 && !typing()) { lastRender = Date.now(); renderLists(); }
     }, () => setLoc('沒有開啟定位也沒關係，照編號順序走就好。'), { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
   } catch (e) { setLoc('沒有開啟定位也沒關係，照編號順序走就好。'); }
 } else setLoc('這支手機不支援定位，照編號順序走就好。');
@@ -478,8 +629,9 @@ function show(tab) {
   if (!['uji', 'plan', 'kyoto', 'rules'].includes(tab)) tab = 'uji';
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  try { localStorage.setItem(TABKEY, tab); } catch (e) {}
+  put(TABKEY, tab);
   if (tab === 'uji' || tab === 'kyoto') { initMap(tab); setTimeout(() => maps[tab] && maps[tab].m.invalidateSize(), 50); }
+  if (tab === 'rules') renderProgress();
   window.scrollTo(0, 0);
 }
 function openCard(id, scroll) {
@@ -496,19 +648,35 @@ document.addEventListener('click', e => {
   else if (t.hasAttribute('data-phrase')) { $('#phrase').classList.add('on'); $('#ph-close').focus(); }
 });
 document.addEventListener('change', e => {
-  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
-  if (e.target.checked) bought[k] = Date.now(); else delete bought[k];
-  save(); renderLists();
+  const el = e.target;
+  if (el.dataset.k) {
+    if (el.checked) bought[el.dataset.k] = Date.now(); else delete bought[el.dataset.k];
+    put(KEY, bought); renderLists();
+  } else if (el.dataset.p) {
+    const v = el.value.trim();
+    if (v === '') delete prices[el.dataset.p]; else prices[el.dataset.p] = Math.max(0, Math.round(Number(v)));
+    put(PKEY, prices);
+    el.blur(); renderLists();
+  } else if (el.id === 'budget-in') {
+    budgetMax = Math.max(0, Math.round(Number(el.value) || 0)); put(BKEY, budgetMax); renderProgress();
+  }
+});
+// 輸入價格時即時更新金額（不重畫列表）
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.dataset || !el.dataset.p) return;
+  const v = el.value.trim();
+  if (v === '') delete prices[el.dataset.p]; else if (!isNaN(Number(v))) prices[el.dataset.p] = Math.max(0, Math.round(Number(v)));
+  put(PKEY, prices);
+  document.querySelectorAll('input[data-p]').forEach(o => { if (o !== el && o.dataset.p === el.dataset.p) o.value = el.value; });
+  renderProgress();
 });
 $('#ph-close').addEventListener('click', () => $('#phrase').classList.remove('on'));
 $('#reset').addEventListener('click', () => $('#confirm').classList.add('on'));
 $('#no').addEventListener('click', () => $('#confirm').classList.remove('on'));
-$('#yes').addEventListener('click', () => { bought = {}; save(); renderLists(); $('#confirm').classList.remove('on'); });
+$('#yes').addEventListener('click', () => { bought = {}; prices = {}; put(KEY, bought); put(PKEY, prices); renderLists(); $('#confirm').classList.remove('on'); });
 
 renderLists();
-let start = 'uji';
-try { start = localStorage.getItem(TABKEY) || 'uji'; } catch (e) {}
-show(start);
+show(load(TABKEY, 'uji'));
 }
 </script>
 </body>
