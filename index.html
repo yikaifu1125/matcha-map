@@ -122,6 +122,7 @@ dt{color:var(--muted)}dd{margin:0}
 details{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;margin:10px 0}
 summary{padding:14px;min-height:56px;cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 summary::-webkit-details-marker{display:none}
+details.flat summary{cursor:default}details.flat summary::after{content:none}
 summary::after{content:"＋";margin-left:auto;color:var(--deep)}details[open] summary::after{content:"－"}
 summary small{font-weight:400;font-size:15px;color:var(--muted);width:100%}
 details .in{padding:0 14px 14px;font-size:16px}details .in p{margin:6px 0}
@@ -250,7 +251,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
   ],
   "budget": "全部買齊約 ¥33,000–36,000，請帶現金。有缺貨或價格不同的地方，照規則換下一款就好。",
   "budgetMax": 36000,
-  "imageRoute": "uji-route.png",
+  "imageRoute": "uji-route-v5.png",
   "syncUrl": "https://script.google.com/macros/s/AKfycbw0zyGa25MclkxChZ-BXFDq8DjQVp70jbimA4v3IsZwJD_ACk0V95dOnY_XrCny7nV3/exec",
   "shops": [
     {
@@ -442,38 +443,21 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
     { "t": "08:45", "p": "近鐵小倉站", "d": "走到丸久本店", "r": "步行約 5 分，在門口等開門。" },
     { "t": "09:00", "n": 1, "p": "丸久小山園 本店", "d": "買抹茶", "r": "限購 1 件，先問巨椋の苑。營業 9:00–17:00。", "hot": true },
     { "t": "09:40", "n": 2, "p": "山政小山園 本社", "d": "買抹茶", "r": "步行約 10 分。11:45–13:00 午休，一定要在 11:45 前到。順路可看森半（TEA SQUARE MORIHAN）。", "hot": true },
-    { "t": "10:25", "p": "山政 → 平等院", "d": "移動", "r": "推薦近鐵＋JR（約 11:15 到）或計程車（約 10:45 到），詳見下面「小倉 → 宇治 交通方式」。" },
-    { "t": "11:15", "p": "平等院", "d": "參觀", "r": "8:30–17:30，¥600。鳳凰堂內部另收 ¥300：9:00 起現場登記，9:30–16:10 每 20 分一梯，每梯 50 人，先到先得。" },
+    { "t": "10:25", "p": "山政 → JR 小倉站", "d": "走路約 12 分鐘", "r": "離開山政小山園，走到「JR 小倉站」（不是近鐵小倉站，是另一個車站）。" },
+    { "t": "10:49", "p": "JR 小倉站 → JR 宇治站", "d": "搭 JR 奈良線普通車，往京都方向", "r": "10:51 到 JR 宇治站。其他班次見下面「小倉 → 宇治 交通方式」。" },
+    { "t": "11:00", "p": "平等院", "d": "參觀", "r": "從 JR 宇治站走路約 10 分鐘。8:30–17:30，¥600。鳳凰堂內部另收 ¥300：9:00 起現場登記，9:30–16:10 每 20 分一梯，每梯 50 人，先到先得。" },
     { "t": "12:15", "p": "平等院表參道", "d": "午餐", "r": "很多茶蕎麥麵和抹茶甜點店。" },
     { "t": "13:30", "p": "宇治橋 → 中之島 → 朝霧橋 → 宇治上神社", "d": "散步", "r": "宇治上神社是世界遺產，約 9:00–16:30。" },
     { "t": "15:30", "n": 3, "p": "伊藤久右衛門 JR宇治駅前店", "d": "買抹茶 1 罐、八十本立茶筅 1 支", "r": "從宇治上神社走回 JR 宇治站約 15 分。營業 10:00–18:00。" },
     { "t": "16:15", "p": "JR 宇治站 → 京都站", "d": "回飯店", "r": "JR 奈良線約 20–30 分，再搭計程車或地鐵回飯店。" }
   ],
   "routes": [
-    { "title": "近鐵＋JR（推薦）", "meta": "約 ¥360｜約 11:15 到｜步行合計約 25–30 分", "lines": [
-      "步行：山政 → 近鐵小倉站約 10 分；大久保站 → JR 新田站約 5–10 分；JR 宇治站 → 平等院約 10 分。",
-      "近鐵在 1 號月台搭「新田辺・大和西大寺方面」，2 站到大久保。JR 在新田站搭往「京都」方向，2 站到宇治。",
-      "主要班次：近鐵 普通 新田辺行 10:38 小倉 → 10:41 大久保；JR 普通 630M 京都行 10:58 新田 → 11:02 宇治。",
-      "錯過 630M：JR みやこ路快速 2616M 11:02 新田 → 11:07 宇治（坐一般車廂，不用加錢）。",
-      "備案：近鐵 普通 大和西大寺行 10:53 小倉 → 10:56 大久保；JR 普通 1628M 11:17 新田 → 11:21 宇治。",
-      "再晚：JR 普通 632M 11:28 新田 → 11:32 宇治；JR みやこ路快速 2618M 11:32 新田 → 11:37 宇治。",
-      "提早買完：近鐵 普通 10:23 小倉發，接 JR 普通 1626M 10:47 新田 → 10:51 宇治。"
-    ]},
-    { "title": "近鐵＋京阪（轉兩次）", "meta": "¥560｜約 11:20 到｜步行合計約 20 分", "lines": [
-      "步行：山政 → 近鐵小倉站約 10 分；近鐵丹波橋 → 京阪丹波橋約 2 分；京阪宇治站 → 平等院約 10 分。",
-      "10:34 小倉搭近鐵往京都方向 → 10:44 近鐵丹波橋，走到京阪丹波橋 → 10:50 京阪特急到中書島 → 10:53 京阪宇治線 → 11:08 京阪宇治。"
-    ]},
-    { "title": "公車：京都京阪巴士 64 系統", "meta": "¥250｜步行合計約 15 分", "lines": [
-      "步行：山政 → 近鐵小倉站前「近鉄小倉」站牌約 10 分；「宇治橋西詰」站牌 → 平等院約 5 分。",
-      "搭往「京阪宇治駅」，在「宇治橋西詰」下車，車程約 9 分。",
-      "10 點後只有 11:09、12:39、13:19 這幾班，而且查詢網站註明資料可能不是最新，時間剛好對上才適合。"
-    ]},
-    { "title": "計程車", "meta": "約 ¥2,000｜約 10:45 到｜幾乎不用走路", "lines": [
-      "約 10–15 分。可以請山政店員幫忙叫車。"
-    ]},
-    { "title": "步行", "meta": "免費｜約 11:05 到｜步行合計約 35–40 分", "lines": [
-      "山政 → 平等院約 2.4–2.8 km，從小倉站走約 30 分，路是平的。"
-    ]}
+    {"title": "JR（推薦）", "meta": "¥150｜約 11:00 到平等院｜步行合計約 22 分鐘", "lines": ["步行：山政 → JR 小倉站 12 分；JR 宇治站 → 平等院 10 分。", "10:49 普通 → 10:51 宇治", "11:00 普通 630M → 11:02 宇治", "11:05 みやこ路快速 616 號 → 11:07 宇治（坐一般車廂即可）", "提醒：JR 小倉站和近鐵小倉站是不同車站。"]},
+    {"title": "近鐵＋JR（備案）", "meta": "¥360｜約 11:15 到｜步行合計約 25–30 分鐘", "lines": ["10:38 近鐵小倉 → 10:41 大久保，走路到 JR 新田 → 10:58 普通 630M → 11:02 宇治。"]},
+    {"title": "近鐵＋京阪", "meta": "¥560", "lines": ["10:34 小倉發 → 丹波橋、中書島轉車 → 11:08 京阪宇治。"]},
+    {"title": "公車 京阪巴士 64 系統", "meta": "¥250｜步行合計約 15 分鐘", "lines": ["近鐵小倉站前 → 宇治橋西詰。", "10 點後只有 11:09、12:39、13:19 三班。"]},
+    {"title": "計程車", "meta": "約 ¥2,000｜約 10:45 到｜幾乎不用走路", "lines": []},
+    {"title": "步行", "meta": "免費｜約 2.4 km｜從山政出發約 35–40 分鐘", "lines": []}
   ]
 }
 </script>
@@ -630,7 +614,7 @@ $('#budget-in').value = budgetMax;
 $('#plan-intro').textContent = D.planIntro;
 $('#planmap').href = D.planMap;
 $('#plan').innerHTML = D.plan.map(p => `<li class="${p.hot ? 'hot' : ''}"><span class="t">${esc(p.t)}</span><span><div class="p">${badge(p.n)}${esc(p.p)}</div><div class="d">${esc(p.d)}</div><div class="r">${esc(p.r)}</div></span></li>`).join('');
-$('#routes').innerHTML = D.routes.map((r, i) => `<details${i === 0 ? ' open' : ''}><summary>${badge(i + 1)}${esc(r.title)}<small>${esc(r.meta)}</small></summary><div class="in">${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></details>`).join('');
+$('#routes').innerHTML = D.routes.map((r, i) => `<details${i === 0 ? ' open' : ''}${r.lines.length ? '' : ' class="flat" onclick="return false"'}><summary>${badge(i + 1)}${esc(r.title)}<small>${esc(r.meta)}</small></summary><div class="in">${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></details>`).join('');
 $('#kplan-note').textContent = D.kyotoPlan.note;
 $('#kplan').innerHTML = D.kyotoPlan.steps.map(p => `<li><span class="t">${esc(p.t)}</span><span class="p">${badge(p.n)}${esc(p.p)}</span></li>`).join('');
 $('#extras').innerHTML = D.extras.map(x => `<div class="extra"><b>${esc(x.title)}</b><br>${esc(x.text)}${x.maps ? `<br><a href="${esc(x.maps)}" target="_blank" rel="noopener">Google 地圖</a>` : ''}</div>`).join('');
