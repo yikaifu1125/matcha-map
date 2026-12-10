@@ -166,7 +166,6 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 <p style="font-size:16px;margin:0 0 6px">從山政出發，到達時間是指到平等院的大約時間。</p>
 <figure class="rimg" id="rimg"><button type="button" id="rimg-open" aria-label="放大交通地圖"><img id="rimg-img" alt="小倉到宇治交通方式地圖"></button><figcaption>點圖片可以放大</figcaption></figure>
 <div id="routes"></div>
-<p class="foot"><a href="" id="planmap" style="color:var(--deep)">看行程地圖大圖（Google 雲端硬碟）</a></p>
 </section>
 
 <section class="view" id="v-kyoto">
@@ -437,7 +436,6 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
     { "title": "京都站：JR 伊勢丹 B1", "text": "10:00–20:00。有丸久和上林。", "maps": "https://www.google.com/maps/search/?api=1&query=%E3%82%B8%E3%82%A7%E3%82%A4%E3%82%A2%E3%83%BC%E3%83%AB%E4%BA%AC%E9%83%BD%E4%BC%8A%E5%8B%A2%E4%B8%B9" }
   ],
   "planIntro": "早上先在近鐵小倉站附近買丸久和山政，中午到宇治市區吃飯、逛平等院，最後在 JR 宇治站買伊藤久右衛門再回京都。時間是估算，只有兩個時間要注意。",
-  "planMap": "https://drive.google.com/file/d/11cETr4IuNrtHVc-xMoudZ1nYezsDE3IP/view",
   "plan": [
     { "t": "08:00", "p": "京阪三条 → 近鐵小倉", "d": "從飯店出發", "r": "京阪到丹波橋（約 15 分），同站轉近鐵京都線到小倉（約 10 分）。ICOCA、Suica 可刷。" },
     { "t": "08:45", "p": "近鐵小倉站", "d": "走到丸久本店", "r": "步行約 5 分，在門口等開門。" },
@@ -612,7 +610,6 @@ $('#rules').innerHTML = D.rules.map(r => `<li>${esc(r)}</li>`).join('');
 $('#budget').textContent = D.budget;
 $('#budget-in').value = budgetMax;
 $('#plan-intro').textContent = D.planIntro;
-$('#planmap').href = D.planMap;
 $('#plan').innerHTML = D.plan.map(p => `<li class="${p.hot ? 'hot' : ''}"><span class="t">${esc(p.t)}</span><span><div class="p">${badge(p.n)}${esc(p.p)}</div><div class="d">${esc(p.d)}</div><div class="r">${esc(p.r)}</div></span></li>`).join('');
 $('#routes').innerHTML = D.routes.map((r, i) => `<details${i === 0 ? ' open' : ''}${r.lines.length ? '' : ' class="flat" onclick="return false"'}><summary>${badge(i + 1)}${esc(r.title)}<small>${esc(r.meta)}</small></summary><div class="in">${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></details>`).join('');
 $('#kplan-note').textContent = D.kyotoPlan.note;
