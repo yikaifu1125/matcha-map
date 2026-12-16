@@ -126,11 +126,19 @@ details.flat summary{cursor:default}details.flat summary::after{content:none}
 summary::after{content:"＋";margin-left:auto;color:var(--deep)}details[open] summary::after{content:"－"}
 summary small{font-weight:400;font-size:15px;color:var(--muted);width:100%}
 details .in{padding:0 14px 14px;font-size:16px}details .in p{margin:6px 0}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;font-size:15px}
+.kind{display:inline-block;font:700 14px/1 "Noto Sans TC",sans-serif;border-radius:999px;padding:5px 10px;vertical-align:3px;margin-left:8px;white-space:nowrap}
+.kinds .kind{margin-left:0}
+.kind.must{background:#7A9A58;color:#fff;border:1.5px solid #7A9A58}
+.kind.maybe{background:light-dark(#e4e4de,#3d4236);color:var(--muted);border:1.5px solid transparent}
+.kind.backup{background:transparent;color:var(--deep);border:1.5px dashed var(--deep)}
+.grp.k-backup{border:2px dashed var(--line);border-radius:14px;padding:10px 10px 4px}
+.grp.k-maybe .iname{font-weight:500}
 .extra{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:16px}
 .extra b{font-size:17px}.extra a{color:var(--deep);font-weight:700}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--deep);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--deep);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{min-height:80px;border:0;background:none;color:var(--bg);opacity:.75;font:700 17px "Noto Sans TC",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-nav.tabs button small{font-size:13px;font-weight:400}
+nav.tabs button small{font-size:12px;font-weight:400;white-space:nowrap}
 nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 .phrase{position:fixed;inset:0;z-index:2000;background:#F7F5F0;color:#2e3a22;display:none;flex-direction:column;justify-content:center;padding:24px;text-align:center}
 .phrase.on{display:flex}
@@ -181,6 +189,15 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 <div id="extras"></div>
 </section>
 
+<section class="view" id="v-osaka">
+<h2 style="margin-top:18px">大阪 抹茶・茶筅 購買清單</h2>
+<p class="note" id="osaka-intro"></p>
+<div class="map" id="map-osaka"><div class="maptip"></div></div>
+<p class="loc" data-loc></p>
+<p class="kinds"><span class="kind must">必買</span><span class="kind maybe">可能有</span><span class="kind backup">備案</span></p>
+<div id="list-osaka"></div>
+</section>
+
 <section class="view" id="v-rules">
 <div class="summary">
 <h2 style="margin-top:4px"><img class="secimg" src="img-whisk.webp" alt="">購買規則</h2>
@@ -214,6 +231,7 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
 <button data-tab="uji"><img src="img-leaf.webp" alt="">宇治<small>店家地圖</small></button>
 <button data-tab="plan"><img src="img-cup.webp" alt="">行程<small>12/15 宇治</small></button>
 <button data-tab="kyoto"><img src="img-bowl.webp" alt="">京都市<small>店家地圖</small></button>
+<button data-tab="osaka"><img src="img-cup.webp" alt="">大阪<small>茶筅・抹茶</small></button>
 <button data-tab="rules"><img src="img-whisk.webp" alt="">規則<small>預算・進度</small></button>
 </nav>
 
@@ -419,8 +437,13 @@ nav.tabs button.on{opacity:1;background:var(--main);color:#fff}
           { "name": "數穂（かずほ）茶筅", "size": "", "price": null }
         ]}
       ]
-    }
+    },
+    {"id": "o1", "n": 1, "area": "osaka", "name": "卯楽堂（茶道具專門店）", "address": "大阪市中央区船場中央3丁目2-8 船場センタービル8号館2F 275号", "access": "地下鐵御堂筋線「本町」站步行約 1 分", "maps": "https://www.google.com/maps/search/?api=1&query=%E5%8D%AF%E6%A5%BD%E5%A0%82+%E8%88%B9%E5%A0%B4%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%93%E3%83%AB8%E5%8F%B7%E9%A4%A8", "lat": 34.6825, "lng": 135.5015, "hours": "10:00–18:00，週日公休", "limit": "現場確認", "note": "", "groups": [{"title": "茶筅（兩個都買）", "kind": "must", "max": 2, "slot": "osk-chasen", "slotMax": 2, "limit": "註：中國製", "items": [{"name": "茶筅 80本立", "size": "", "price": 2453}, {"name": "茶筅 数穂", "size": "", "price": 2453}]}, {"title": "抹茶（有的話兩個都買）", "kind": "maybe", "max": 2, "optional": true, "items": [{"name": "丸久小山園 千木の白", "size": "40g", "price": 3024}, {"name": "丸久小山園 雲鶴", "size": "20g", "price": 3888}]}]},
+    {"id": "o2", "n": 2, "area": "osaka", "name": "阪急うめだ本店 B2 森半", "address": "大阪市北区角田町8-7 阪急うめだ本店 B2", "maps": "https://www.google.com/maps/search/?api=1&query=%E9%98%AA%E6%80%A5%E3%81%86%E3%82%81%E3%81%A0%E6%9C%AC%E5%BA%97", "lat": 34.7036, "lng": 135.4996, "hours": "10:00–20:00（依百貨公司公告）", "limit": "現場確認", "note": "", "groups": [{"title": "抹茶（兩個都買）", "kind": "must", "max": 2, "items": [{"name": "月輪乃白", "size": "薄茶", "price": null}, {"name": "招服の縁", "size": "薄茶", "price": null}]}]},
+    {"id": "o3", "n": 3, "area": "osaka", "name": "梅田ロフト", "address": "大阪市北区梅田1-13-13 阪神梅田本店 6F", "maps": "https://www.google.com/maps/search/?api=1&query=%E6%A2%85%E7%94%B0%E3%83%AD%E3%83%95%E3%83%88+%E9%98%AA%E7%A5%9E%E6%A2%85%E7%94%B0%E6%9C%AC%E5%BA%97", "lat": 34.7008, "lng": 135.498, "hours": "10:00–20:00（依阪神梅田本店公告）", "limit": "現場確認", "note": "", "groups": [{"title": "茶筅（備案）", "kind": "backup", "limit": "只有在卯楽堂買不到茶筅時才來這裡買", "slot": "osk-chasen", "slotMax": 2, "max": 2, "optional": true, "items": [{"name": "茶筅", "size": "", "price": null}]}]},
+    {"id": "o4", "n": 4, "area": "osaka", "name": "タケウチ", "address": "大阪市中央区難波千日前8-15（千日前道具屋筋）", "phone": "06-6641-4103", "maps": "https://www.google.com/maps/search/?api=1&query=%E3%82%BF%E3%82%B1%E3%82%A6%E3%83%81+%E9%9B%A3%E6%B3%A2%E5%8D%83%E6%97%A5%E5%89%8D8-15", "lat": 34.6642, "lng": 135.504, "hours": "10:00–17:00，週日公休", "limit": "現場確認", "note": "主要賣營業用廚房設備，但有人在這裡買到茶筅，有看到再買。", "groups": [{"title": "茶筅（可能有）", "kind": "maybe", "optional": true, "items": [{"name": "茶筅", "size": "", "price": null}]}]}
   ],
+  "osakaIntro": "大阪以茶筅為主、抹茶為輔。建議路線：本町（卯楽堂）→ 梅田（阪急 B2 → 阪神 6F Loft）。タケウチ在難波，順路再去。",
   "kyotoPlan": {
     "note": "平日早上去，避開週三、週日、12/15、12/23。限定款容易賣完，請開門就到。",
     "steps": [
@@ -524,7 +547,11 @@ const boughtElsewhere = (s, it) => {
       if (x.name === it.name && bought[ik(o, gi, x)]) return o; }
   return null;
 };
-const shopDone = s => s.groups.every((g, gi) => g.optional || groupDone(s, gi) || slotOther(s, gi));
+const shopDone = s => {
+  const req = s.groups.map((g, gi) => [g, gi]).filter(([g]) => !g.optional);
+  if (!req.length) return false;
+  return req.every(([g, gi]) => g.kind === 'must' ? (groupFull(s, gi) || slotFull(s, gi)) : (groupDone(s, gi) || slotOther(s, gi)));
+};
 const paidOf = (k, it) => (prices[k] != null && prices[k] !== '') ? Number(prices[k]) : (it.price != null ? Number(it.price) : null);
 
 function dist(s) {
@@ -553,7 +580,7 @@ function itemHTML(s, gi, it, gskip) {
     <label class="ck"><input type="checkbox" data-k="${esc(k)}"${on ? ' checked' : ''} aria-label="已購買 ${esc(it.name)}">
     <span><span class="iname jp">${esc(it.name)}</span>${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ''}
     <span class="isub">${esc(it.size)}${on ? (it.size ? '・' : '') + '已購買' : ''}</span>
-    ${other ? `<span class="skipnote">已在 ${esc(other.name)} 買過，跳過</span>` : gDone ? `<span class="skipnote">這組已買到${(s.groups[gi].max || 1) > 1 ? ' ' + s.groups[gi].max + ' 罐' : ''}，不用再買</span>` : (skip && gskip) ? `<span class="skipnote">已在 ${esc(gskip.name)} 買到，跳過</span>` : sFull ? `<span class="skipnote">總共已買滿 ${esc(s.groups[gi].slotMax || 1)} 罐，不用再買</span>` : ''}</span></label>
+    ${other ? `<span class="skipnote">已在 ${esc(other.name)} 買過，跳過</span>` : gDone ? `<span class="skipnote">這組已買到${(s.groups[gi].max || 1) > 1 ? ' ' + s.groups[gi].max + (s.groups[gi].title.includes('茶筅') ? ' 支' : ' 件') : ''}，不用再買</span>` : (skip && gskip) ? `<span class="skipnote">已在 ${esc(gskip.name)} 買到，跳過</span>` : sFull ? `<span class="skipnote">總共已買滿 ${esc(s.groups[gi].slotMax || 1)}${s.groups[gi].title.includes('茶筅') ? ' 支' : ' 罐'}，不用再買</span>` : ''}</span></label>
     ${priceCell}</div>`;
 }
 function cardHTML(s) {
@@ -565,15 +592,16 @@ function cardHTML(s) {
     <span class="cmeta">${done ? '<b>✓ 這家買齊了</b>　' : ''}${d ? esc(d) : esc(s.hours)}</span></span>
     <span class="chev" aria-hidden="true">›</span></button>
   <div class="cbody">
-    <dl><dt>地址</dt><dd class="jp">${esc(s.address)}</dd><dt>營業</dt><dd>${esc(s.hours || '現場確認')}</dd><dt>限購</dt><dd>${esc(s.limit || '現場確認')}</dd></dl>
+    <dl><dt>地址</dt><dd class="jp">${esc(s.address)}</dd>${s.access ? `<dt>交通</dt><dd>${esc(s.access)}</dd>` : ''}${s.phone ? `<dt>電話</dt><dd><a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}" style="color:var(--deep)">${esc(s.phone)}</a></dd>` : ''}<dt>營業</dt><dd>${esc(s.hours || '現場確認')}</dd><dt>限購</dt><dd>${esc(s.limit || '現場確認')}</dd></dl>
     ${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}
     ${s.groups.map((g, gi) => { const gs = !groupDone(s, gi) && slotFull(s, gi) && slotOther(s, gi);
-      return `<div class="grp${gs ? ' gskip' : ''}"><h3 class="jp"><img class="gi" src="${g.title.includes('茶筅') ? 'img-whisk.webp' : 'img-bowl.webp'}" alt="">${esc(g.title)}</h3>${g.limit ? `<div class="gl">${esc(g.limit)}</div>` : ''}${g.items.map(it => itemHTML(s, gi, it, gs)).join('')}</div>`; }).join('')}
+      const KN = { must: '必買', maybe: '可能有', backup: '備案' };
+      return `<div class="grp${gs ? ' gskip' : ''}${g.kind ? ' k-' + g.kind : ''}"><h3 class="jp"><img class="gi" src="${g.title.includes('茶筅') ? 'img-whisk.webp' : 'img-bowl.webp'}" alt="">${esc(g.title)}${g.kind && KN[g.kind] ? `<span class="kind ${g.kind}">${KN[g.kind]}</span>` : ''}</h3>${g.limit ? `<div class="gl">${esc(g.limit)}</div>` : ''}${g.items.map(it => itemHTML(s, gi, it, gs)).join('')}</div>`; }).join('')}
     <div class="btns"><a class="btn pri" href="${esc(s.maps)}" target="_blank" rel="noopener">用 Google 地圖導航</a><button class="btn" data-phrase>給店員看日文</button></div>
   </div></article>`;
 }
 function renderLists() {
-  for (const area of ['uji', 'kyoto']) {
+  for (const area of ['uji', 'kyoto', 'osaka']) {
     let list = D.shops.filter(s => s.area === area);
     list = me ? list.slice().sort((a, b) => dist(a) - dist(b)) : list.slice().sort((a, b) => a.n - b.n);
     $('#list-' + area).innerHTML = list.map(cardHTML).join('');
@@ -613,6 +641,7 @@ $('#plan-intro').textContent = D.planIntro;
 $('#plan').innerHTML = D.plan.map(p => `<li class="${p.hot ? 'hot' : ''}"><span class="t">${esc(p.t)}</span><span><div class="p">${badge(p.n)}${esc(p.p)}</div><div class="d">${esc(p.d)}</div><div class="r">${esc(p.r)}</div></span></li>`).join('');
 $('#routes').innerHTML = D.routes.map((r, i) => `<details${i === 0 ? ' open' : ''}${r.lines.length ? '' : ' class="flat" onclick="return false"'}><summary>${badge(i + 1)}${esc(r.title)}<small>${esc(r.meta)}</small></summary><div class="in">${r.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></details>`).join('');
 $('#kplan-note').textContent = D.kyotoPlan.note;
+$('#osaka-intro').textContent = D.osakaIntro || '';
 $('#kplan').innerHTML = D.kyotoPlan.steps.map(p => `<li><span class="t">${esc(p.t)}</span><span class="p">${badge(p.n)}${esc(p.p)}</span></li>`).join('');
 $('#extras').innerHTML = D.extras.map(x => `<div class="extra"><b>${esc(x.title)}</b><br>${esc(x.text)}${x.maps ? `<br><a href="${esc(x.maps)}" target="_blank" rel="noopener">Google 地圖</a>` : ''}</div>`).join('');
 $('#ph-jp').textContent = D.phrase.jp;
@@ -666,11 +695,11 @@ if (navigator.geolocation) {
 
 // 分頁
 function show(tab) {
-  if (!['uji', 'plan', 'kyoto', 'rules'].includes(tab)) tab = 'uji';
+  if (!['uji', 'plan', 'kyoto', 'osaka', 'rules'].includes(tab)) tab = 'uji';
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + tab));
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   put(TABKEY, tab);
-  if (tab === 'uji' || tab === 'kyoto') { initMap(tab); setTimeout(() => maps[tab] && maps[tab].m.invalidateSize(), 50); }
+  if (tab === 'uji' || tab === 'kyoto' || tab === 'osaka') { initMap(tab); setTimeout(() => maps[tab] && maps[tab].m.invalidateSize(), 50); }
   if (tab === 'rules') renderProgress();
   window.scrollTo(0, 0);
 }
