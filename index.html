@@ -603,7 +603,7 @@ function cardHTML(s) {
 function renderLists() {
   for (const area of ['uji', 'kyoto', 'osaka']) {
     let list = D.shops.filter(s => s.area === area);
-    list = list.slice().sort((a, b) => a.n - b.n);
+    list = (me && list.some(s => dist(s) <= 50000)) ? list.slice().sort((a, b) => dist(a) - dist(b)) : list.slice().sort((a, b) => a.n - b.n);
     $('#list-' + area).innerHTML = list.map(cardHTML).join('');
   }
   renderProgress();
@@ -686,7 +686,7 @@ if (navigator.geolocation) {
   try {
     navigator.geolocation.watchPosition(p => {
       me = { lat: p.coords.latitude, lng: p.coords.longitude };
-      setLoc('藍點是你的位置，卡片上會顯示到每家店的距離。');
+      setLoc('藍點是你的位置，店家依距離由近到遠排列。');
       for (const a in maps) placeMe(a);
       if (Date.now() - lastRender > 15000 && !typingX()) { lastRender = Date.now(); renderLists(); }
     }, () => setLoc('沒有開啟定位也沒關係，照編號順序走就好。'), { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
